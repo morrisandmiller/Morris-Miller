@@ -162,7 +162,7 @@ export function Header() {
             to="/"
             onClick={handleLogoClick}
             className="inline-flex items-center group shrink-0"
-            aria-label="Morris Miller Home"
+            aria-label="Morris & Miller Home"
           >
             <BrandLogo />
           </Link>

@@ -174,12 +174,12 @@ function AdminLayout({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-newsprintWarm text-ink">
       <header className="admin-mobile-header sticky top-0 z-30 flex h-16 items-center justify-between border-b border-ruleLine bg-newsprint px-4 lg:hidden print:hidden">
         <button className={`${secondary} px-3`} type="button" onClick={() => setMenuOpen(true)} aria-label="Open admin menu">☰</button>
-        <Link to="/admin" className="font-crest text-lg tracking-[0.12em]">MORRIS MILLER <span className="ml-1 rounded bg-ink px-1.5 py-0.5 font-sans text-[9px] text-newsprint">{roleLabel}</span></Link>
+        <Link to="/admin" className="font-crest text-lg tracking-[0.12em]">MORRIS &amp; MILLER <span className="ml-1 rounded bg-ink px-1.5 py-0.5 font-sans text-[9px] text-newsprint">{roleLabel}</span></Link>
         <span className="w-10" />
       </header>
       {menuOpen && <button aria-label="Close admin menu" className="fixed inset-0 z-40 bg-ink/50 lg:hidden" onClick={() => setMenuOpen(false)} />}
       <aside className={`admin-sidebar fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-hidden border-r border-ruleLine bg-newsprint p-4 transition-transform lg:translate-x-0 print:hidden ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}>
-        <Link to="/admin" onClick={() => setMenuOpen(false)} className="mb-8 px-3 pt-3 font-crest text-xl tracking-[0.14em]">MORRIS MILLER <span className="ml-1 rounded bg-ink px-1.5 py-0.5 font-sans text-[9px] text-newsprint">{roleLabel}</span></Link>
+        <Link to="/admin" onClick={() => setMenuOpen(false)} className="mb-8 px-3 pt-3 font-crest text-xl tracking-[0.14em]">MORRIS &amp; MILLER <span className="ml-1 rounded bg-ink px-1.5 py-0.5 font-sans text-[9px] text-newsprint">{roleLabel}</span></Link>
         <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain">
           {nav.map(({ label, to }) => <Link key={to} to={to} onClick={() => setMenuOpen(false)} className={`flex min-h-[42px] items-center justify-between rounded px-3 text-xs ${pathname === to || (to !== "/admin" && pathname.startsWith(to)) ? "bg-ink text-newsprint" : "text-inkMuted hover:bg-newsprintWarm hover:text-ink"}`}><span>{label}</span>{to === "/admin/support" && unreadSupportCount > 0 && <span className="rounded-full bg-rust px-2 py-0.5 text-[10px] font-semibold text-newsprint">{unreadSupportCount}</span>}</Link>)}
         </nav>
