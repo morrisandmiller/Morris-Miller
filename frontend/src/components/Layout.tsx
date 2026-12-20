@@ -9,7 +9,6 @@ import { ProductModal } from "./ProductModal";
 import { BagDrawer } from "./BagDrawer";
 import { SupportChat } from "./SupportChat";
 import { EventPopup } from "./EventPopup";
-import { Snowfall } from "./Snowfall";
 
 export function Layout() {
   const { pathname } = useLocation();
@@ -48,7 +47,6 @@ export function Layout() {
       <ProductModal />
       <BagDrawer />
       {user && <SupportChat />}
-      <Snowfall />
       <EventPopup />
     </>
   );
