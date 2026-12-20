@@ -1,4 +1,5 @@
 import { env } from "./env";
+import { HttpError } from "./errors";
 import { logger } from "./logger";
 import {
   buildOtpEmail,
@@ -63,11 +64,18 @@ export async function deliverPasswordReset(payload: {
     if (sent) return;
   }
 
+  if (env.NODE_ENV === "production") {
+    throw new HttpError(
+      503,
+      "Password reset delivery is unavailable. Please contact support or try again later."
+    );
+  }
+
   logger.info(
     {
       channel: payload.channel,
       identifier: payload.identifier,
-      code: env.NODE_ENV === "production" ? "[SUPPRESSED]" : payload.code
+      code: payload.code
     },
     "Password reset code generated (local dev delivery)"
   );
