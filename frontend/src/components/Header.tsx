@@ -168,7 +168,7 @@ export function Header() {
           </Link>
         </div>
 
-        {/* Right Utility Icons: Track Order, Search, Admin (admins), Account, Bag */}
+        {/* Right Utility Icons: Track Order, Search, Admin (admins), Account, Cart */}
         <div className="hidden md:flex items-center justify-end gap-0 sm:gap-3 min-w-0">
           <ThemeToggle
             theme={theme}
@@ -310,13 +310,14 @@ export function Header() {
           <button
             id="open-bag-btn"
             type="button"
-            aria-label="Open shopping bag"
+            aria-label="Open shopping cart"
             onClick={openBagDrawer}
             className="relative min-w-[40px] min-h-[40px] inline-flex items-center justify-center p-2.5 sm:p-2 rounded text-ink hover:text-rust transition-colors cursor-pointer"
           >
             <svg className="w-[19px] h-[19px]" fill="none" stroke="currentColor" strokeWidth="1.6" viewBox="0 0 24 24">
-              <path d="M6 8h12l1 12H5L6 8z" />
-              <path strokeLinecap="round" d="M9 8V6a3 3 0 016 0v2" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 4h2l2.2 11.2h11.4L21 8H6" />
+              <circle cx="9" cy="19" r="1.25" />
+              <circle cx="17" cy="19" r="1.25" />
             </svg>
             <span
               id="header-bag-count"
@@ -508,15 +509,16 @@ function MobileBottomNavigation({
         </svg>
         <span>Account</span>
       </Link>
-      <button type="button" aria-label={`Shopping bag, ${totalUnits} items`} onClick={openBagDrawer} className="mobile-bottom-navigation__item">
-        <span className="mobile-bottom-navigation__bag-icon">
+      <button type="button" aria-label={`Shopping cart, ${totalUnits} items`} onClick={openBagDrawer} className="mobile-bottom-navigation__item">
+        <span className="mobile-bottom-navigation__cart-icon">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
-            <path d="M6 8h12l1 12H5L6 8z" />
-            <path strokeLinecap="round" d="M9 8V6a3 3 0 016 0v2" />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3 4h2l2.2 11.2h11.4L21 8H6" />
+            <circle cx="9" cy="19" r="1.25" />
+            <circle cx="17" cy="19" r="1.25" />
           </svg>
           {totalUnits > 0 && <span>{totalUnits > 9 ? "9+" : totalUnits}</span>}
         </span>
-        <span>Bag</span>
+        <span>Cart</span>
       </button>
     </nav>
   );

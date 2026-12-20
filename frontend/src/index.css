@@ -84,12 +84,12 @@
   color: rgb(var(--color-rust));
 }
 
-.mobile-bottom-navigation__bag-icon {
+.mobile-bottom-navigation__cart-icon {
   position: relative;
   display: inline-flex;
 }
 
-.mobile-bottom-navigation__bag-icon > span {
+.mobile-bottom-navigation__cart-icon > span {
   position: absolute;
   top: -5px;
   right: -8px;
