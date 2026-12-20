@@ -116,7 +116,7 @@ export function Catalog() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-ruleLine">
         <div>
           <h2 className="font-serif text-3xl sm:text-4xl font-normal text-ink mt-1">
-            Available Cargos &amp; Utility Trousers
+            Discover the Latest Fashion
           </h2>
           <p id="results-summary" className="text-xs text-inkMuted mt-1">
             {summaryText}
