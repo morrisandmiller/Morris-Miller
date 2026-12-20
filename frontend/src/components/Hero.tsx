@@ -1,7 +1,5 @@
 import { Link } from "react-router-dom";
 import { useLiveStats } from "../context/LiveStatsContext";
-import { onSnowCapClickCapture } from "../lib/snow";
-import { SnowCap } from "./SnowCap";
 
 export function Hero() {
   const { stats, loading } = useLiveStats();
@@ -37,10 +35,8 @@ export function Hero() {
             <div>
               <Link
                 to="/men"
-                onClickCapture={onSnowCapClickCapture}
                 className="relative inline-flex w-full sm:w-auto items-center justify-center px-[26px] py-[14px] sm:py-[13px] rounded-[2px] bg-[#B84A1A] hover:bg-[#9A3B12] text-white text-[13px] font-medium tracking-[0.02em] shadow-[0_6px_20px_rgba(0,0,0,0.25)] transition-colors"
               >
-                <SnowCap />
                 Shop Now
               </Link>
             </div>

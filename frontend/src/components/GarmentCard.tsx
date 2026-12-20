@@ -6,9 +6,7 @@ import {
   getProductStockLabel
 } from "../lib/db";
 import { formatINR, getDefaultSize, getStockBadgeStyle } from "../lib/format";
-import { onSnowCapClickCapture } from "../lib/snow";
 import type { Product } from "../types";
-import { SnowCap } from "./SnowCap";
 
 const CARD_FALLBACK_IMAGE =
   "https://placehold.co/600x800/EAE3D2/1C1A17?text=MARTIN+CORTIS";
@@ -35,9 +33,7 @@ export function GarmentCard({ item, previewOnly = false }: GarmentCardProps) {
   return (
     <article
       className="garment-card relative flex flex-col justify-between bg-newsprint border border-ruleLine rounded overflow-hidden"
-      onClickCapture={previewOnly ? undefined : onSnowCapClickCapture}
     >
-      {!previewOnly && <SnowCap />}
       <div>
         {/* 3:4 Editorial Photo */}
         <div
