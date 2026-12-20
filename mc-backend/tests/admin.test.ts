@@ -22,7 +22,7 @@ describe("Admin Guards, Status Transitions, Profile & Audit Log", () => {
         password: "Password1"
       }),
       request(app).post("/api/auth/login").send({
-        identifier: "admin@marrisandmiller.com",
+        identifier: "admin@morrisandmiller.com",
         password: "Admin@123"
       })
     ]);

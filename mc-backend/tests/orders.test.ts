@@ -32,7 +32,7 @@ describe("Orders, Server Pricing, Ownership, Atomic Stock Concurrency & Razorpay
         password: "Password1"
       }),
       request(app).post("/api/auth/login").send({
-        identifier: "admin@marrisandmiller.com",
+        identifier: "admin@morrisandmiller.com",
         password: "Admin@123"
       })
     ]);

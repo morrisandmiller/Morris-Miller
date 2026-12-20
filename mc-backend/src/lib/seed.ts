@@ -287,7 +287,7 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
     create: {
       id: "admin-1",
       name: "Morris Miller Admin",
-      email: "admin@marrisandmiller.com",
+      email: "admin@morrisandmiller.com",
       mobile: "9820000001",
       passwordHash: adminHash,
       role: "admin",
