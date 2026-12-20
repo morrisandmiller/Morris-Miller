@@ -3,7 +3,7 @@ import type { AdminSection, StaffAccount } from "../types";
 import { createStaffAdmin, deleteStaffAdmin, listStaffAdmin, resetStaffPasswordAdmin, setStaffBlockedAdmin, updateStaffAdmin } from "../lib/db/staff";
 import { useToast } from "./components/Toast";
 
-const sections: AdminSection[] = ["products", "orders", "customers", "reviews", "events", "coupons", "inventory", "traffic", "support", "activity", "settings"];
+const sections: AdminSection[] = ["products", "orders", "customers", "reviews", "events", "coupons", "inventory", "traffic", "support", "activity", "settings", "employees"];
 const inputClass = "w-full rounded border border-ruleLine bg-newsprint px-3 py-2 text-sm";
 
 export function StaffPage() {

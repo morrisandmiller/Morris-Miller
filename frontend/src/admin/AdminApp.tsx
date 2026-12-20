@@ -59,7 +59,7 @@ import {
 import { resolveApiAssetUrl } from "../lib/api";
 import { formatDateTimeIN, formatINR, getCategoryLabel, ORDER_STATUS_LABELS } from "../lib/format";
 import type { ActivityLog, AdminActor, AdminSection, Coupon, Order, OrderStatus, Product, ProductCategory, ProductSize, Review, SaleEvent, Settings, User } from "../types";
-import { RequireMasterAdmin, RequireSection } from "../components/RouteGuards";
+import { RequireSection } from "../components/RouteGuards";
 import { StaffPage } from "./StaffPage";
 
 interface AdminData {
@@ -166,7 +166,7 @@ function AdminLayout({ children }: { children: ReactNode }) {
     { label: "Reviews", to: "/admin/reviews", section: "reviews" }, { label: "Events", to: "/admin/events", section: "events" },
     { label: "Coupons", to: "/admin/coupons", section: "coupons" }, { label: "Inventory", to: "/admin/inventory", section: "inventory" },
     { label: "Traffic Analysis", to: "/admin/traffic", section: "traffic" }, { label: "Customer Support", to: "/admin/support", section: "support" },
-    { label: "Employees", to: "/admin/staff", master: true },
+    { label: "Employees", to: "/admin/staff", section: "employees" },
     { label: "Activity Log", to: "/admin/activity", section: "activity" }, { label: "Settings", to: "/admin/settings", section: "settings" }
   ] as Array<{ label: string; to: string; section?: AdminSection; master?: boolean }>).filter((item) => item.to === "/admin" || (item.master ? user?.role === "admin" : user?.role === "admin" || Boolean(item.section && user?.permissions.includes(item.section))));
   const roleLabel = user?.role === "staff" ? "EMPLOYEE" : "ADMIN";
@@ -241,7 +241,7 @@ function Dashboard() {
       ["events", "Events", "/admin/events"], ["coupons", "Coupons", "/admin/coupons"],
       ["inventory", "Inventory", "/admin/inventory"], ["traffic", "Traffic analysis", "/admin/traffic"],
       ["support", "Customer support", "/admin/support"], ["activity", "Activity log", "/admin/activity"],
-      ["settings", "Settings", "/admin/settings"]
+      ["settings", "Settings", "/admin/settings"], ["employees", "Employees", "/admin/staff"]
     ] as Array<[AdminSection, string, string]>).filter(([section]) => user.permissions.includes(section));
     return <><PageTitle title={`Welcome, ${user.name}`} subtitle="Your employee dashboard. Open one of the sections assigned to you." />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{sections.map(([section, label, to]) => <Link key={section} to={to} className={`${card} flex items-center justify-between p-5 text-sm font-medium hover:border-rust hover:text-rust`}><span>{label}</span><span aria-hidden="true">→</span></Link>)}</div>
@@ -959,7 +959,7 @@ export default function AdminApp() {
     <Route element={<RequireSection section="inventory" />}><Route path="inventory" element={<Inventory />} /></Route>
     <Route element={<RequireSection section="activity" />}><Route path="activity" element={<Activity />} /></Route>
     <Route element={<RequireSection section="settings" />}><Route path="settings" element={<SettingsPage />} /></Route>
-    <Route element={<RequireMasterAdmin />}><Route path="staff" element={<StaffPage />} /></Route>
+    <Route element={<RequireSection section="employees" />}><Route path="staff" element={<StaffPage />} /></Route>
     <Route path="*" element={<Navigate to="/admin" replace />} />
   </Routes></Suspense></AdminLayout></DataProvider></ToastProvider>;
 }

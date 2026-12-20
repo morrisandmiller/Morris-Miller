@@ -12,6 +12,23 @@ export interface StaffInput {
   permissions?: AdminSection[];
 }
 
+interface StaffActor extends AuditActor {
+  role: "admin" | "staff";
+  permissions: AdminSection[];
+}
+
+function ensurePermissionsWithinActor(input: AdminSection[], actor: StaffActor) {
+  if (actor.role === "staff" && input.some((section) => !actor.permissions.includes(section))) {
+    throw new HttpError(403, "You can only grant employee permissions that you have.");
+  }
+}
+
+function ensureCanManageTarget(id: string, actor: StaffActor) {
+  if (actor.role === "staff" && id === actor.id) {
+    throw new HttpError(403, "You cannot change your own employee account.");
+  }
+}
+
 function serializeStaff(user: Pick<User, "id" | "name" | "email" | "mobile" | "permissions" | "blocked" | "createdAt">) {
   return {
     id: user.id,
@@ -65,8 +82,9 @@ export async function getStaff(id: string) {
 
 export async function createStaff(
   input: Required<Pick<StaffInput, "name" | "permissions">> & StaffInput & { password?: string },
-  actor: AuditActor
+  actor: StaffActor
 ) {
+  ensurePermissionsWithinActor(input.permissions, actor);
   const contacts = normalizeContact(input);
   if (!contacts.email && !contacts.mobile) throw new HttpError(400, "Enter an email or mobile number.");
   const rawPassword = input.password || temporaryPassword();
@@ -96,7 +114,9 @@ export async function createStaff(
   }
 }
 
-export async function updateStaff(id: string, input: StaffInput, actor: AuditActor) {
+export async function updateStaff(id: string, input: StaffInput, actor: StaffActor) {
+  ensureCanManageTarget(id, actor);
+  if (input.permissions) ensurePermissionsWithinActor(input.permissions, actor);
   const target = await getStaffOrThrow(id);
   const contacts = normalizeContact(input);
   try {
@@ -120,7 +140,8 @@ export async function updateStaff(id: string, input: StaffInput, actor: AuditAct
   }
 }
 
-export async function setStaffBlocked(id: string, blocked: boolean, actor: AuditActor) {
+export async function setStaffBlocked(id: string, blocked: boolean, actor: StaffActor) {
+  ensureCanManageTarget(id, actor);
   const target = await getStaffOrThrow(id);
   const updated = await prisma.$transaction(async (tx) => {
     const row = await tx.user.update({ where: { id }, data: { blocked } });
@@ -133,7 +154,8 @@ export async function setStaffBlocked(id: string, blocked: boolean, actor: Audit
   return serializeStaff(updated);
 }
 
-export async function resetStaffPassword(id: string, actor: AuditActor, manualPassword?: string) {
+export async function resetStaffPassword(id: string, actor: StaffActor, manualPassword?: string) {
+  ensureCanManageTarget(id, actor);
   const target = await getStaffOrThrow(id);
   const rawPassword = manualPassword || temporaryPassword();
   const passwordHash = await hashPassword(rawPassword);
@@ -145,7 +167,8 @@ export async function resetStaffPassword(id: string, actor: AuditActor, manualPa
   return { ...(!manualPassword ? { temporaryPassword: rawPassword } : {}) };
 }
 
-export async function deleteStaff(id: string, actor: AuditActor) {
+export async function deleteStaff(id: string, actor: StaffActor) {
+  ensureCanManageTarget(id, actor);
   const target = await getStaffOrThrow(id);
   await prisma.$transaction(async (tx) => {
     await recordAuditLog(tx, actor, "Deleted employee account", "staff", id, target.name);

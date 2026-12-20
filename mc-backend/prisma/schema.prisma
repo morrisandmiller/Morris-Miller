@@ -25,6 +25,7 @@ enum AdminSection {
   support
   activity
   settings
+  employees
 }
 
 enum ProductCategory {

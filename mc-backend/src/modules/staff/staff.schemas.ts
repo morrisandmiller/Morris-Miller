@@ -3,14 +3,14 @@ import { isValidEmail, normalizeIndianMobile } from "../../lib/crypto";
 
 export const AdminSectionSchema = z.enum([
   "products", "orders", "customers", "reviews", "events", "coupons",
-  "inventory", "traffic", "support", "activity", "settings"
+  "inventory", "traffic", "support", "activity", "settings", "employees"
 ]);
 
 const StaffFieldsSchema = z.object({
   name: z.string().trim().min(2).max(120),
   email: z.string().trim().optional(),
   mobile: z.string().trim().optional(),
-  permissions: z.array(AdminSectionSchema).max(11).default([])
+  permissions: z.array(AdminSectionSchema).max(12).default([])
 });
 
 export const CreateStaffSchema = StaffFieldsSchema.extend({

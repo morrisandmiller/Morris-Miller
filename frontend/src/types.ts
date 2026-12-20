@@ -5,7 +5,7 @@ export type ProductCategory = "men" | "women" | "accessories";
 export type StockStatus = "in_stock" | "low_stock" | "sold_out";
 
 export type Role = "customer" | "admin" | "staff";
-export type AdminSection = "products" | "orders" | "customers" | "reviews" | "events" | "coupons" | "inventory" | "traffic" | "support" | "activity" | "settings";
+export type AdminSection = "products" | "orders" | "customers" | "reviews" | "events" | "coupons" | "inventory" | "traffic" | "support" | "activity" | "settings" | "employees";
 
 export interface Address {
   id: string;

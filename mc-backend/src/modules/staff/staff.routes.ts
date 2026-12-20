@@ -1,15 +1,20 @@
 import { Router } from "express";
 import { requireAuth } from "../../middleware/auth";
-import { requireAdmin } from "../../middleware/requireAdmin";
+import { requirePermission, requireStaff } from "../../middleware/requireAdmin";
 import { authRateLimiter } from "../../middleware/rateLimit";
 import { parseSchema } from "../../lib/validate";
 import { CreateStaffSchema, StaffBlockSchema, StaffManualPasswordSchema, UpdateStaffSchema } from "./staff.schemas";
 import { createStaff, deleteStaff, getStaff, listStaff, resetStaffPassword, setStaffBlocked, updateStaff } from "./staff.service";
 
 export const staffRouter = Router();
-staffRouter.use(requireAuth, requireAdmin);
+staffRouter.use(requireAuth, requireStaff, requirePermission("employees"));
 
-const actorFromReq = (req: Express.Request) => ({ id: req.user!.id, name: req.user!.name });
+const actorFromReq = (req: Express.Request) => ({
+  id: req.user!.id,
+  name: req.user!.name,
+  role: req.user!.role as "admin" | "staff",
+  permissions: req.user!.permissions
+});
 
 staffRouter.get("/", async (_req, res) => {
   res.json(await listStaff());
