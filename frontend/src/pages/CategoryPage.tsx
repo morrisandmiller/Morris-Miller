@@ -204,7 +204,7 @@ export function CategoryPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-ruleLine">
         <div>
           <span className="text-[11px] uppercase tracking-[0.2em] text-rust font-semibold">
-            EDITION NO. 14 &bull; {meta.eyebrow}
+            LATEST COLLECTIONS
           </span>
           <h1 className="font-serif text-3xl sm:text-4xl font-normal text-ink mt-1">
             {meta.title}
