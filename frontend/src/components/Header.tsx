@@ -340,16 +340,19 @@ export function Header() {
             type="text"
             value={headerSearchQuery}
             onChange={(e) => setHeaderSearchQuery(e.target.value)}
-            placeholder="Search available cargos, olive ripstop, lightweight trousers, waist size..."
+            placeholder="Search products..."
             className="flex-1 px-3.5 py-2 rounded bg-newsprint border border-ruleLine text-sm text-ink placeholder:text-inkMuted focus:outline-none focus:border-ink"
           />
           <button
-            id="clear-search-btn"
+            id="cancel-search-btn"
             type="button"
-            onClick={() => setHeaderSearchQuery("")}
+            onClick={() => {
+              setHeaderSearchQuery("");
+              if (isSearchOpen) toggleSearchBar();
+            }}
             className="px-3 py-2 text-xs uppercase tracking-wider text-inkMuted hover:text-ink cursor-pointer"
           >
-            Clear
+            Cancel
           </button>
         </div>
       </div>
