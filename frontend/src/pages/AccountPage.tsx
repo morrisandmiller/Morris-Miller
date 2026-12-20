@@ -20,6 +20,8 @@ export function AccountPage() {
     navigate("/", { replace: true });
   };
 
+  const displayName = user.name.replace(/Morris\s+Miller/gi, "Morris & Miller");
+
   return (
     <section className="bg-newsprint py-14 sm:py-20 px-4 sm:px-6 lg:px-10">
       <div className="max-w-md mx-auto bg-newsprint border border-ruleLine rounded p-6 sm:p-8 space-y-5">
@@ -28,7 +30,7 @@ export function AccountPage() {
             MEMBER LEDGER
           </span>
           <h1 className="font-serif text-3xl text-ink mt-1">
-            Hello, {user.name}
+            Hello, {displayName}
           </h1>
           <p className="text-xs text-inkMuted mt-1">
             Signed in to your Morris &amp; Miller rider &amp; member ledger.
