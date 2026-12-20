@@ -25,7 +25,9 @@ export interface UserProfileDto {
   name: string;
   email: string;
   mobile: string;
-  role: "customer" | "admin";
+  role: "customer" | "admin" | "staff";
+  permissions: User["permissions"];
+  mustChangePassword: boolean;
   blocked: boolean;
   createdAt: string;
   addresses: AddressDto[];
@@ -52,6 +54,8 @@ export function serializeUser(user: User & { addresses: Address[] }): UserProfil
     email: user.email ?? "",
     mobile: user.mobile ?? "",
     role: user.role,
+    permissions: user.permissions,
+    mustChangePassword: user.mustChangePassword,
     blocked: user.blocked,
     createdAt: user.createdAt.toISOString(),
     addresses: user.addresses.map(serializeAddress)
@@ -194,7 +198,7 @@ export async function changeMyPassword(
   const nextHash = await hashPassword(newPassword);
   await prisma.user.update({
     where: { id: userId },
-    data: { passwordHash: nextHash }
+    data: { passwordHash: nextHash, mustChangePassword: false }
   });
 }
 

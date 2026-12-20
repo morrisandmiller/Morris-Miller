@@ -4,7 +4,8 @@ export type ProductCategory = "men" | "women" | "accessories";
 
 export type StockStatus = "in_stock" | "low_stock" | "sold_out";
 
-export type Role = "customer" | "admin";
+export type Role = "customer" | "admin" | "staff";
+export type AdminSection = "products" | "orders" | "customers" | "reviews" | "events" | "coupons" | "inventory" | "traffic" | "support" | "activity" | "settings";
 
 export interface Address {
   id: string;
@@ -25,6 +26,8 @@ export interface User {
   mobile: string;
   passwordHash?: string;
   role: Role;
+  permissions: AdminSection[];
+  mustChangePassword: boolean;
   blocked: boolean;
   createdAt: string;
   addresses: Address[];
@@ -36,6 +39,18 @@ export interface AuthSession {
   email: string;
   mobile: string;
   role: Role;
+  permissions: AdminSection[];
+  mustChangePassword: boolean;
+}
+
+export interface StaffAccount {
+  id: string;
+  name: string;
+  email: string;
+  mobile: string;
+  permissions: AdminSection[];
+  blocked: boolean;
+  createdAt: string;
 }
 
 export interface Product {
@@ -159,7 +174,7 @@ export interface ActivityLog {
   adminId: string;
   adminName: string;
   action: string;
-  entity: "product" | "order" | "user" | "coupon" | "settings" | "review";
+  entity: "product" | "order" | "user" | "coupon" | "settings" | "review" | "staff";
   entityId?: string;
   detail?: string;
 }
@@ -229,6 +244,16 @@ export interface ProductReviewRanking {
 export interface AdminActor {
   id: string;
   name: string;
+}
+
+export interface StaffAccount {
+  id: string;
+  name: string;
+  email: string;
+  mobile: string;
+  permissions: AdminSection[];
+  blocked: boolean;
+  createdAt: string;
 }
 
 export interface StoreDatabaseSnapshot {

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { parseSchema } from "../../lib/validate";
 import { optionalAuth, requireAuth } from "../../middleware/auth";
-import { requireAdmin } from "../../middleware/requireAdmin";
+import { requireAdmin, requirePermission, requireStaff } from "../../middleware/requireAdmin";
 import {
   createSupportConversation,
   getSupportConversation,
@@ -46,14 +46,15 @@ supportRouter.post("/conversations/:conversationId/messages", async (req, res) =
 });
 
 export const adminSupportRouter = Router();
-adminSupportRouter.use(requireAuth, requireAdmin);
+adminSupportRouter.use(requireAuth, requireStaff);
 
-adminSupportRouter.get("/conversations", async (_req, res) => {
+adminSupportRouter.get("/conversations", requirePermission("support"), async (_req, res) => {
   res.json(await listSupportConversations());
 });
 
 adminSupportRouter.post(
   "/conversations/:conversationId/messages",
+  requirePermission("support"),
   async (req, res) => {
     const input = parseSchema(SendSupportMessageSchema, req.body);
     res.json(
@@ -68,6 +69,7 @@ adminSupportRouter.post(
 
 adminSupportRouter.patch(
   "/conversations/:conversationId/status",
+  requirePermission("support"),
   async (req, res) => {
     const input = parseSchema(UpdateSupportStatusSchema, req.body);
     res.json(

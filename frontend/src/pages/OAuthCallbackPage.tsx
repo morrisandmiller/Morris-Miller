@@ -28,7 +28,7 @@ export function OAuthCallbackPage() {
     completeOAuthLogin(accessToken)
       .then((session) => {
         if (!active) return;
-        navigate(session.role === "admin" ? "/admin" : "/", { replace: true });
+        navigate(session.mustChangePassword ? "/change-password" : session.role !== "customer" ? "/admin" : "/", { replace: true });
       })
       .catch(() => {
         if (!active) return;

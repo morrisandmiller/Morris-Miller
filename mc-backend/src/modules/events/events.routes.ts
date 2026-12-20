@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { parseSchema } from "../../lib/validate";
 import { requireAuth } from "../../middleware/auth";
-import { requireAdmin } from "../../middleware/requireAdmin";
+import { requirePermission, requireStaff } from "../../middleware/requireAdmin";
 import { CreateSaleEventSchema } from "./events.schemas";
 import {
   adminCreateSaleEvent,
@@ -13,18 +13,18 @@ import {
 export const eventsRouter = Router();
 export const publicEventsRouter = Router();
 
-eventsRouter.use(requireAuth, requireAdmin);
+eventsRouter.use(requireAuth, requireStaff);
 
-eventsRouter.get("/", async (_req, res) => {
+eventsRouter.get("/", requirePermission("events"), async (_req, res) => {
   res.json(await adminListSaleEvents());
 });
 
-eventsRouter.post("/", async (req, res) => {
+eventsRouter.post("/", requirePermission("events"), async (req, res) => {
   const input = parseSchema(CreateSaleEventSchema, req.body);
   res.status(201).json(await adminCreateSaleEvent(input));
 });
 
-eventsRouter.delete("/:id", async (req, res) => {
+eventsRouter.delete("/:id", requirePermission("events"), async (req, res) => {
   await adminDeleteSaleEvent(String(req.params.id));
   res.json({ ok: true });
 });

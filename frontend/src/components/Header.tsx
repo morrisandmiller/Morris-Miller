@@ -186,7 +186,7 @@ export function Header() {
             Track Order
           </button>
 
-          {user?.role === "admin" && (
+          {user && user.role !== "customer" && (
             <Link
               to="/admin"
               className="hidden md:inline-flex items-center px-2 py-1.5 rounded border border-ruleLine text-[12px] font-medium text-ink hover:border-ink hover:text-rust transition-colors whitespace-nowrap"
@@ -267,7 +267,7 @@ export function Header() {
                   >
                     My Profile
                   </Link>
-                  {user.role === "admin" && (
+                  {user.role !== "customer" && (
                     <Link
                       role="menuitem"
                       to="/admin"
@@ -415,7 +415,7 @@ export function Header() {
         >
           Track Order
         </button>
-        {user?.role === "admin" && (
+        {user && user.role !== "customer" && (
           <Link
             to="/admin"
             onClick={closeMobileMenu}

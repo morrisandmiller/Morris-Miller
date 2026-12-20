@@ -25,6 +25,7 @@ import { ProfilePage } from "./pages/ProfilePage";
 import { TrackOrderPage } from "./pages/TrackOrderPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { FavoritesPage } from "./pages/FavoritesPage";
+import { ChangePasswordPage } from "./pages/ChangePasswordPage";
 
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 
@@ -55,6 +56,7 @@ export function App() {
                     <Route path="/accessories" element={<CategoryPage />} />
                     <Route path="/favorites" element={<FavoritesPage />} />
                     <Route path="/login" element={<LoginPage />} />
+                    <Route path="/change-password" element={<ChangePasswordPage />} />
                     <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                     <Route path="/reset-password" element={<ResetPasswordPage />} />
                     <Route path="/oauth/callback" element={<OAuthCallbackPage />} />

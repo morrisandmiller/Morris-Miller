@@ -56,7 +56,7 @@ export function LoginPage() {
   }, [oauthError]);
 
   if (user) {
-    return <Navigate to={user.role === "admin" ? "/admin" : "/"} replace />;
+    return <Navigate to={user.mustChangePassword ? "/change-password" : user.role !== "customer" ? "/admin" : "/"} replace />;
   }
 
   const identifierError =
@@ -68,7 +68,11 @@ export function LoginPage() {
         : null
       : null;
   const redirectAfterAuth = (session: AuthSession) => {
-    if (session.role === "admin") {
+    if (session.mustChangePassword) {
+      navigate("/change-password", { replace: true });
+      return;
+    }
+    if (session.role !== "customer") {
       navigate("/admin", { replace: true });
       return;
     }

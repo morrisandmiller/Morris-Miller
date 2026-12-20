@@ -24,7 +24,7 @@ export async function getUserById(id: string): Promise<User | null> {
     null
   );
   try {
-    if (session?.role === "admin" && session.id !== id) {
+    if ((session?.role === "admin" || session?.role === "staff") && session.id !== id) {
       return await apiFetch<User>(`/api/admin/customers/${encodeURIComponent(id)}`, {
         auth: true
       });
@@ -56,7 +56,20 @@ export async function updateUserProfile(
         newPassword: patch.password
       })
     });
-    return apiFetch<User>("/api/me", { auth: true });
+    const updated = await apiFetch<User>("/api/me", { auth: true });
+    const session = readStorage<Partial<User> | null>(STORAGE_KEYS.SESSION, null);
+    if (session?.id === updated.id) {
+      writeStorage(STORAGE_KEYS.SESSION, {
+        id: updated.id,
+        name: updated.name,
+        email: updated.email,
+        mobile: updated.mobile,
+        role: updated.role,
+        permissions: updated.permissions,
+        mustChangePassword: updated.mustChangePassword
+      });
+    }
+    return updated;
   }
 
   const updated = await apiFetch<User>("/api/me", {
@@ -77,7 +90,9 @@ export async function updateUserProfile(
       name: updated.name,
       email: updated.email,
       mobile: updated.mobile,
-      role: updated.role
+      role: updated.role,
+      permissions: updated.permissions,
+      mustChangePassword: updated.mustChangePassword
     });
   }
   notifyDbChange(STORAGE_KEYS.USERS);
@@ -140,7 +155,7 @@ export async function setUserBlocked(
 
 export async function setUserRole(
   userId: string,
-  role: Role,
+  role: Exclude<Role, "staff">,
   _actor: AdminActor
 ): Promise<User> {
   void _actor;

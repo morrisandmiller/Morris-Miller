@@ -58,7 +58,9 @@ import {
 } from "../lib/db";
 import { resolveApiAssetUrl } from "../lib/api";
 import { formatDateTimeIN, formatINR, getCategoryLabel, ORDER_STATUS_LABELS } from "../lib/format";
-import type { ActivityLog, AdminActor, Coupon, Order, OrderStatus, Product, ProductCategory, ProductSize, Review, SaleEvent, Settings, User } from "../types";
+import type { ActivityLog, AdminActor, AdminSection, Coupon, Order, OrderStatus, Product, ProductCategory, ProductSize, Review, SaleEvent, Settings, User } from "../types";
+import { RequireMasterAdmin, RequireSection } from "../components/RouteGuards";
+import { StaffPage } from "./StaffPage";
 
 interface AdminData {
   products: Product[];
@@ -79,6 +81,7 @@ function useAdminData(): AdminData {
 }
 
 function DataProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [users, setUsers] = useState<User[]>([]);
@@ -86,14 +89,23 @@ function DataProvider({ children }: { children: ReactNode }) {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [activity, setActivity] = useState<ActivityLog[]>([]);
   const refresh = useCallback(async () => {
-    const [p, o, u, c, r, a] = await Promise.all([listAdminProducts(), listOrders(), listUsers(), listCoupons(), listAllReviewsAdmin(), listActivity()]);
+    if (!user) return;
+    const allowed = (section: AdminSection) => user.role === "admin" || user.permissions.includes(section);
+    const [p, o, u, c, r, a] = await Promise.all([
+      allowed("products") || allowed("inventory") ? listAdminProducts() : Promise.resolve([]),
+      allowed("orders") ? listOrders() : Promise.resolve([]),
+      allowed("customers") ? listUsers() : Promise.resolve([]),
+      allowed("coupons") ? listCoupons() : Promise.resolve([]),
+      allowed("reviews") ? listAllReviewsAdmin() : Promise.resolve([]),
+      allowed("activity") ? listActivity() : Promise.resolve([])
+    ]);
     setProducts(p);
     setOrders(o);
     setUsers(u);
     setCoupons(c);
     setReviews(r);
     setActivity(a);
-  }, []);
+  }, [user]);
   useEffect(() => {
     void refresh();
     const sync = () => void refresh();
@@ -127,6 +139,10 @@ function AdminLayout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (!user || (user.role !== "admin" && !user.permissions.includes("support"))) {
+      setUnreadSupportCount(0);
+      return;
+    }
     let active = true;
     const loadUnread = () => {
       listSupportConversations()
@@ -142,26 +158,30 @@ function AdminLayout({ children }: { children: ReactNode }) {
       active = false;
       window.clearInterval(timer);
     };
-  }, []);
+  }, [user]);
 
-  const nav = [
-    ["Dashboard", "/admin"], ["Products", "/admin/products"], ["Orders", "/admin/orders"],
-    ["Customers", "/admin/customers"], ["Reviews", "/admin/reviews"], ["Events", "/admin/events"], ["Coupons", "/admin/coupons"], ["Inventory", "/admin/inventory"],
-    ["Traffic Analysis", "/admin/traffic"], ["Customer Support", "/admin/support"],
-    ["Activity Log", "/admin/activity"], ["Settings", "/admin/settings"]
-  ];
+  const nav: Array<{ label: string; to: string; section?: AdminSection; master?: boolean }> = ([
+    { label: "Dashboard", to: "/admin" }, { label: "Products", to: "/admin/products", section: "products" },
+    { label: "Orders", to: "/admin/orders", section: "orders" }, { label: "Customers", to: "/admin/customers", section: "customers" },
+    { label: "Reviews", to: "/admin/reviews", section: "reviews" }, { label: "Events", to: "/admin/events", section: "events" },
+    { label: "Coupons", to: "/admin/coupons", section: "coupons" }, { label: "Inventory", to: "/admin/inventory", section: "inventory" },
+    { label: "Traffic Analysis", to: "/admin/traffic", section: "traffic" }, { label: "Customer Support", to: "/admin/support", section: "support" },
+    { label: "Activity Log", to: "/admin/activity", section: "activity" }, { label: "Settings", to: "/admin/settings", section: "settings" },
+    { label: "Staff", to: "/admin/staff", master: true }
+  ] as Array<{ label: string; to: string; section?: AdminSection; master?: boolean }>).filter((item) => item.to === "/admin" || (item.master ? user?.role === "admin" : user?.role === "admin" || Boolean(item.section && user?.permissions.includes(item.section))));
+  const roleLabel = user?.role === "staff" ? "STAFF" : "ADMIN";
   return (
     <div className="min-h-screen bg-newsprintWarm text-ink">
       <header className="admin-mobile-header sticky top-0 z-30 flex h-16 items-center justify-between border-b border-ruleLine bg-newsprint px-4 lg:hidden print:hidden">
         <button className={`${secondary} px-3`} type="button" onClick={() => setMenuOpen(true)} aria-label="Open admin menu">☰</button>
-        <Link to="/admin" className="font-crest text-lg tracking-[0.12em]">MORRIS MILLER <span className="ml-1 rounded bg-ink px-1.5 py-0.5 font-sans text-[9px] text-newsprint">ADMIN</span></Link>
+        <Link to="/admin" className="font-crest text-lg tracking-[0.12em]">MORRIS MILLER <span className="ml-1 rounded bg-ink px-1.5 py-0.5 font-sans text-[9px] text-newsprint">{roleLabel}</span></Link>
         <span className="w-10" />
       </header>
       {menuOpen && <button aria-label="Close admin menu" className="fixed inset-0 z-40 bg-ink/50 lg:hidden" onClick={() => setMenuOpen(false)} />}
       <aside className={`admin-sidebar fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-ruleLine bg-newsprint p-4 transition-transform lg:translate-x-0 print:hidden ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}>
-        <Link to="/admin" onClick={() => setMenuOpen(false)} className="mb-8 px-3 pt-3 font-crest text-xl tracking-[0.14em]">MORRIS MILLER <span className="ml-1 rounded bg-ink px-1.5 py-0.5 font-sans text-[9px] text-newsprint">ADMIN</span></Link>
+        <Link to="/admin" onClick={() => setMenuOpen(false)} className="mb-8 px-3 pt-3 font-crest text-xl tracking-[0.14em]">MORRIS MILLER <span className="ml-1 rounded bg-ink px-1.5 py-0.5 font-sans text-[9px] text-newsprint">{roleLabel}</span></Link>
         <nav className="flex-1 space-y-1">
-          {nav.map(([label, to]) => <Link key={to} to={to} onClick={() => setMenuOpen(false)} className={`flex min-h-[42px] items-center justify-between rounded px-3 text-xs ${pathname === to || (to !== "/admin" && pathname.startsWith(to)) ? "bg-ink text-newsprint" : "text-inkMuted hover:bg-newsprintWarm hover:text-ink"}`}><span>{label}</span>{to === "/admin/support" && unreadSupportCount > 0 && <span className="rounded-full bg-rust px-2 py-0.5 text-[10px] font-semibold text-newsprint">{unreadSupportCount}</span>}</Link>)}
+          {nav.map(({ label, to }) => <Link key={to} to={to} onClick={() => setMenuOpen(false)} className={`flex min-h-[42px] items-center justify-between rounded px-3 text-xs ${pathname === to || (to !== "/admin" && pathname.startsWith(to)) ? "bg-ink text-newsprint" : "text-inkMuted hover:bg-newsprintWarm hover:text-ink"}`}><span>{label}</span>{to === "/admin/support" && unreadSupportCount > 0 && <span className="rounded-full bg-rust px-2 py-0.5 text-[10px] font-semibold text-newsprint">{unreadSupportCount}</span>}</Link>)}
         </nav>
         <div className="space-y-2 border-t border-ruleLine pt-4">
           <Link className={`${secondary} w-full`} to="/" onClick={() => setMenuOpen(false)}>View storefront</Link>
@@ -175,10 +195,10 @@ function AdminLayout({ children }: { children: ReactNode }) {
           <p className="text-xs text-inkMuted">{user?.email}</p>
         </div>
         <div className="admin-content mx-auto max-w-[1500px] p-4 sm:p-6 lg:p-8 print:max-w-none print:p-0">
-          <div className="admin-banner mb-5 flex flex-wrap items-center justify-between gap-3 rounded border border-[#DFC09C] bg-[#F7EAD9] px-4 py-3 text-xs text-[#8A3912] print:hidden">
+          {user?.role === "admin" && <div className="admin-banner mb-5 flex flex-wrap items-center justify-between gap-3 rounded border border-[#DFC09C] bg-[#F7EAD9] px-4 py-3 text-xs text-[#8A3912] print:hidden">
             <span>Connected to backend database: changes are saved to PostgreSQL</span>
             <Link to="/admin/settings#danger-zone" className="font-semibold underline">Export data</Link>
-          </div>
+          </div>}
           {children}
         </div>
       </main>
@@ -191,6 +211,7 @@ function PageTitle({ title, subtitle, action }: { title: string; subtitle?: stri
 }
 
 function Dashboard() {
+  const { user } = useAuth();
   const { products, orders, users } = useAdminData();
   const { settings } = useSettings();
   const [range, setRange] = useState("30");
@@ -213,6 +234,20 @@ function Dashboard() {
     return { label: date.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }), total: orders.filter((o) => new Date(o.createdAt).toDateString() === key && !["cancelled", "returned"].includes(o.status)).reduce((sum, o) => sum + o.total, 0) };
   });
   const maxRevenue = Math.max(1, ...dailyRevenue.map((d) => d.total));
+  if (user?.role === "staff") {
+    const sections: Array<[AdminSection, string, string]> = ([
+      ["products", "Products", "/admin/products"], ["orders", "Orders", "/admin/orders"],
+      ["customers", "Customers", "/admin/customers"], ["reviews", "Reviews", "/admin/reviews"],
+      ["events", "Events", "/admin/events"], ["coupons", "Coupons", "/admin/coupons"],
+      ["inventory", "Inventory", "/admin/inventory"], ["traffic", "Traffic analysis", "/admin/traffic"],
+      ["support", "Customer support", "/admin/support"], ["activity", "Activity log", "/admin/activity"],
+      ["settings", "Settings", "/admin/settings"]
+    ] as Array<[AdminSection, string, string]>).filter(([section]) => user.permissions.includes(section));
+    return <><PageTitle title={`Welcome, ${user.name}`} subtitle="Your staff dashboard. Open one of the sections assigned to you." />
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{sections.map(([section, label, to]) => <Link key={section} to={to} className={`${card} flex items-center justify-between p-5 text-sm font-medium hover:border-rust hover:text-rust`}><span>{label}</span><span aria-hidden="true">→</span></Link>)}</div>
+      {sections.length === 0 && <p className={`${card} p-6 text-sm text-inkMuted`}>No sections have been assigned yet. Contact your master admin.</p>}
+    </>;
+  }
   return <><PageTitle title="Dashboard" subtitle="A snapshot of your store." action={<select className={input + " w-auto"} value={range} onChange={(e) => setRange(e.target.value)}><option value="today">Today</option><option value="7">7 days</option><option value="30">30 days</option><option value="all">All time</option></select>} />
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
       <StatCard label="Total revenue" value={formatINR(totalRevenue(ranged))} sublabel="Excludes cancelled & returned" />
@@ -575,7 +610,7 @@ function Customers() {
     { key: "orders", header: "Orders", sortValue: (u) => orders.filter((o) => o.userId === u.id).length, render: (u) => orders.filter((o) => o.userId === u.id).length },
     { key: "spend", header: "Lifetime spend", sortValue: (u) => totalRevenue(orders.filter((o) => o.userId === u.id)), render: (u) => formatINR(totalRevenue(orders.filter((o) => o.userId === u.id))) },
     { key: "state", header: "Status", render: (u) => u.blocked ? "Blocked" : "Active" },
-    { key: "action", header: "Action", render: (u) => <div className="flex gap-2"><button className="underline" onClick={async () => { if (!user) return; try { await setUserBlocked(u.id, !u.blocked, actorFrom(user)); await refresh(); showToast(u.blocked ? "Customer unblocked." : "Customer blocked."); } catch (e) { showToast(e instanceof Error ? e.message : "Action failed.", "error"); } }}>{u.blocked ? "Unblock" : "Block"}</button><button className="underline" onClick={async () => { if (!user) return; try { const pw = await adminResetUserPassword(u.id, actorFrom(user)); setTemporaryPassword(`${u.name}: ${pw}`); await refresh(); } catch (e) { showToast(e instanceof Error ? e.message : "Could not reset password.", "error"); } }}>Reset password</button></div> }
+    { key: "action", header: "Action", render: (u) => user?.role === "admin" ? <div className="flex gap-2"><button className="underline" onClick={async () => { if (!user) return; try { await setUserBlocked(u.id, !u.blocked, actorFrom(user)); await refresh(); showToast(u.blocked ? "Customer unblocked." : "Customer blocked."); } catch (e) { showToast(e instanceof Error ? e.message : "Action failed.", "error"); } }}>{u.blocked ? "Unblock" : "Block"}</button><button className="underline" onClick={async () => { if (!user) return; try { const pw = await adminResetUserPassword(u.id, actorFrom(user)); setTemporaryPassword(`${u.name}: ${pw}`); await refresh(); } catch (e) { showToast(e instanceof Error ? e.message : "Could not reset password.", "error"); } }}>Reset password</button></div> : null }
   ];
   return <><PageTitle title="Customers" subtitle="Customer accounts, order history and lifetime value." />{temporaryPassword && <div role="status" className="mb-4 flex items-center justify-between rounded border border-ruleLine bg-newsprint p-4 text-xs"><span>Temporary password (shown once): <strong>{temporaryPassword}</strong></span><button className="underline" onClick={() => setTemporaryPassword("")}>Dismiss</button></div>}<DataTable rows={customerRows} columns={columns} getRowId={(u) => u.id} searchQuery={query} onSearchChange={setQuery} searchPlaceholder="Search name, email or mobile" /></>;
 }
@@ -585,7 +620,7 @@ function CustomerDetail() {
   const customer = users.find((u) => u.id === userId);
   if (!customer) return <PageTitle title="Customer not found" />;
   const rows = orders.filter((o) => o.userId === customer.id);
-  return <><PageTitle title={customer.name} subtitle={`${customer.email} · ${customer.mobile}`} action={<Link className={secondary} to="/admin/customers">All customers</Link>} /><section className={`${card} mb-4 p-5`}><p className="text-xs">Joined {formatDateTimeIN(customer.createdAt)} · {rows.length} orders · lifetime spend {formatINR(totalRevenue(rows))}</p><h2 className="mt-4 font-serif text-xl">Saved addresses</h2>{customer.addresses.map((a) => <p key={a.id} className="mt-2 text-xs">{a.fullName}, {a.line1}, {a.city}, {a.state} {a.pincode}</p>)}<div className="mt-4 flex flex-wrap gap-2"><button className={secondary} onClick={async () => { if (!user) return; try { await setUserBlocked(customer.id, !customer.blocked, actorFrom(user)); await refresh(); showToast(customer.blocked ? "Customer unblocked." : "Customer blocked."); } catch (e) { showToast(e instanceof Error ? e.message : "Action failed.", "error"); } }}>{customer.blocked ? "Unblock" : "Block account"}</button><button className={secondary} onClick={async () => { if (!user) return; try { await setUserRole(customer.id, customer.role === "admin" ? "customer" : "admin", actorFrom(user)); await refresh(); showToast("Customer role updated."); } catch (e) { showToast(e instanceof Error ? e.message : "Role update failed.", "error"); } }}>{customer.role === "admin" ? "Demote to customer" : "Promote to admin"}</button></div></section><h2 className="mb-3 font-serif text-xl">Orders</h2><div className={`${card} divide-y divide-ruleLine`}>{rows.map((o) => <Link key={o.id} to={`/admin/orders/${encodeURIComponent(o.id)}`} className="flex items-center justify-between p-4 text-xs hover:text-rust">{o.id} · {formatDateTimeIN(o.createdAt)} <span className="flex items-center gap-3"><StatusBadge status={o.status} />{formatINR(o.total)}</span></Link>)}</div></>;
+  return <><PageTitle title={customer.name} subtitle={`${customer.email} · ${customer.mobile}`} action={<Link className={secondary} to="/admin/customers">All customers</Link>} /><section className={`${card} mb-4 p-5`}><p className="text-xs">Joined {formatDateTimeIN(customer.createdAt)} · {rows.length} orders · lifetime spend {formatINR(totalRevenue(rows))}</p><h2 className="mt-4 font-serif text-xl">Saved addresses</h2>{customer.addresses.map((a) => <p key={a.id} className="mt-2 text-xs">{a.fullName}, {a.line1}, {a.city}, {a.state} {a.pincode}</p>)}{user?.role === "admin" && <div className="mt-4 flex flex-wrap gap-2"><button className={secondary} onClick={async () => { if (!user) return; try { await setUserBlocked(customer.id, !customer.blocked, actorFrom(user)); await refresh(); showToast(customer.blocked ? "Customer unblocked." : "Customer blocked."); } catch (e) { showToast(e instanceof Error ? e.message : "Action failed.", "error"); } }}>{customer.blocked ? "Unblock" : "Block account"}</button><button className={secondary} onClick={async () => { if (!user) return; try { await setUserRole(customer.id, customer.role === "admin" ? "customer" : "admin", actorFrom(user)); await refresh(); showToast("Customer role updated."); } catch (e) { showToast(e instanceof Error ? e.message : "Role update failed.", "error"); } }}>{customer.role === "admin" ? "Demote to customer" : "Promote to admin"}</button></div>}</section><h2 className="mb-3 font-serif text-xl">Orders</h2><div className={`${card} divide-y divide-ruleLine`}>{rows.map((o) => <Link key={o.id} to={`/admin/orders/${encodeURIComponent(o.id)}`} className="flex items-center justify-between p-4 text-xs hover:text-rust">{o.id} · {formatDateTimeIN(o.createdAt)} <span className="flex items-center gap-3"><StatusBadge status={o.status} />{formatINR(o.total)}</span></Link>)}</div></>;
 }
 
 function Coupons() {
@@ -953,21 +988,29 @@ function SettingsPage() {
     <FormField label="Twitter / X URL (optional)" htmlFor="twitterUrl"><input id="twitterUrl" type="url" placeholder="https://x.com/yourhandle" className={input} value={form.twitterUrl || ""} onChange={(e) => set("twitterUrl", e.target.value)} /></FormField>
     {error && <p className="text-xs text-rose-700 sm:col-span-2">{error}</p>}<div className="sm:col-span-2"><button type="submit" className={primary}>Save settings</button></div>
   </form>
-  <section id="danger-zone" className={`${card} space-y-4 p-5`}><h2 className="font-serif text-2xl">Database export</h2><p className="text-xs text-inkMuted">Download a JSON snapshot of products, customers, orders, coupons, settings, and activity logs from PostgreSQL.</p><div className="flex flex-wrap gap-2"><button type="button" className={secondary} onClick={() => void exportData()}>Export store snapshot (JSON)</button></div></section>
+  {user?.role === "admin" && <section id="danger-zone" className={`${card} space-y-4 p-5`}><h2 className="font-serif text-2xl">Database export</h2><p className="text-xs text-inkMuted">Download a JSON snapshot of products, customers, orders, coupons, settings, and activity logs from PostgreSQL.</p><div className="flex flex-wrap gap-2"><button type="button" className={secondary} onClick={() => void exportData()}>Export store snapshot (JSON)</button></div></section>}
   </>;
 }
 
 export default function AdminApp() {
+  const { user } = useAuth();
+  if (user?.role === "staff" && user.permissions.length === 1) {
+    return <Navigate to={`/admin/${user.permissions[0]}`} replace />;
+  }
   return <ToastProvider><DataProvider><AdminLayout><Suspense fallback={<p className="py-12 text-center text-xs text-inkMuted">Loading administration…</p>}><Routes>
     <Route index element={<Dashboard />} />
-    <Route path="products" element={<ProductList />} /><Route path="products/new" element={<ProductForm />} /><Route path="products/:id" element={<ProductForm />} />
-    <Route path="orders" element={<OrdersList />} /><Route path="orders/:orderId" element={<OrderDetail />} />
-    <Route path="customers" element={<Customers />} /><Route path="customers/:userId" element={<CustomerDetail />} />
-    <Route path="reviews" element={<ReviewsAdmin />} />
-    <Route path="events" element={<EventsAdmin />} />
-    <Route path="traffic" element={<TrafficAnalysisPage />} />
-    <Route path="support" element={<SupportPage />} />
-    <Route path="coupons" element={<Coupons />} /><Route path="inventory" element={<Inventory />} /><Route path="activity" element={<Activity />} /><Route path="settings" element={<SettingsPage />} />
+    <Route element={<RequireSection section="products" />}><Route path="products" element={<ProductList />} /><Route path="products/new" element={<ProductForm />} /><Route path="products/:id" element={<ProductForm />} /></Route>
+    <Route element={<RequireSection section="orders" />}><Route path="orders" element={<OrdersList />} /><Route path="orders/:orderId" element={<OrderDetail />} /></Route>
+    <Route element={<RequireSection section="customers" />}><Route path="customers" element={<Customers />} /><Route path="customers/:userId" element={<CustomerDetail />} /></Route>
+    <Route element={<RequireSection section="reviews" />}><Route path="reviews" element={<ReviewsAdmin />} /></Route>
+    <Route element={<RequireSection section="events" />}><Route path="events" element={<EventsAdmin />} /></Route>
+    <Route element={<RequireSection section="traffic" />}><Route path="traffic" element={<TrafficAnalysisPage />} /></Route>
+    <Route element={<RequireSection section="support" />}><Route path="support" element={<SupportPage />} /></Route>
+    <Route element={<RequireSection section="coupons" />}><Route path="coupons" element={<Coupons />} /></Route>
+    <Route element={<RequireSection section="inventory" />}><Route path="inventory" element={<Inventory />} /></Route>
+    <Route element={<RequireSection section="activity" />}><Route path="activity" element={<Activity />} /></Route>
+    <Route element={<RequireSection section="settings" />}><Route path="settings" element={<SettingsPage />} /></Route>
+    <Route element={<RequireMasterAdmin />}><Route path="staff" element={<StaffPage />} /></Route>
     <Route path="*" element={<Navigate to="/admin" replace />} />
   </Routes></Suspense></AdminLayout></DataProvider></ToastProvider>;
 }

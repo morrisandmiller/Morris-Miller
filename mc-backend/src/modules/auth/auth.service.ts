@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import type { User } from "@prisma/client";
+import type { AdminSection } from "@prisma/client";
 import {
   generateNumericOtp,
   hashOtp,
@@ -25,7 +26,9 @@ export interface AuthSessionDto {
   name: string;
   email: string;
   mobile: string;
-  role: "customer" | "admin";
+  role: "customer" | "admin" | "staff";
+  permissions: AdminSection[];
+  mustChangePassword: boolean;
 }
 
 export interface OAuthLoginProfile {
@@ -33,13 +36,17 @@ export interface OAuthLoginProfile {
   email: string;
 }
 
-function toSessionDto(user: Pick<User, "id" | "name" | "email" | "mobile" | "role">): AuthSessionDto {
+function toSessionDto(
+  user: Pick<User, "id" | "name" | "email" | "mobile" | "role" | "permissions" | "mustChangePassword">
+): AuthSessionDto {
   return {
     id: user.id,
     name: user.name,
     email: user.email ?? "",
     mobile: user.mobile ?? "",
-    role: user.role
+    role: user.role,
+    permissions: user.permissions,
+    mustChangePassword: user.mustChangePassword
   };
 }
 
@@ -48,13 +55,15 @@ function refreshExpiryDate(): Date {
 }
 
 async function issueSessionTokens(
-  user: Pick<User, "id" | "name" | "email" | "mobile" | "role">,
+  user: Pick<User, "id" | "name" | "email" | "mobile" | "role" | "permissions" | "mustChangePassword">,
   db: Pick<typeof prisma, "refreshToken"> = prisma
 ) {
   const session = toSessionDto(user);
   const accessToken = signAccessToken({
     sub: session.id,
     role: session.role,
+    permissions: session.permissions,
+    mustChangePassword: session.mustChangePassword,
     email: session.email,
     name: session.name,
     mobile: session.mobile

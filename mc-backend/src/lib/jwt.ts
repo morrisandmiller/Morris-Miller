@@ -1,10 +1,13 @@
 import crypto from "crypto";
 import jwt, { type SignOptions } from "jsonwebtoken";
 import { env } from "./env";
+import type { AdminSection } from "@prisma/client";
 
 export interface AccessTokenPayload {
   sub: string;
-  role: "customer" | "admin";
+  role: "customer" | "admin" | "staff";
+  permissions: AdminSection[];
+  mustChangePassword: boolean;
   email: string;
   name: string;
   mobile: string;

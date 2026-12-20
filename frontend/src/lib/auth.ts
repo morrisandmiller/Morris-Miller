@@ -63,7 +63,9 @@ export function getStoredSession(): AuthSession | null {
     name: parsed.name,
     email: parsed.email || "",
     mobile: parsed.mobile || "",
-    role: parsed.role === "admin" ? "admin" : "customer"
+    role: parsed.role === "admin" || parsed.role === "staff" ? parsed.role : "customer",
+    permissions: Array.isArray(parsed.permissions) ? parsed.permissions : [],
+    mustChangePassword: Boolean(parsed.mustChangePassword)
   };
 }
 

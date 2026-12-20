@@ -20,7 +20,7 @@ describe("Health, Products, Settings, Coupons & Admin Image Uploads", () => {
 
   beforeAll(async () => {
     const res = await request(app).post("/api/auth/login").send({
-      identifier: "admin@martincortis.com",
+      identifier: "admin@marrisandmiller.com",
       password: "Admin@123"
     });
     adminToken = res.body.accessToken;
@@ -187,3 +187,4 @@ describe("Health, Products, Settings, Coupons & Admin Image Uploads", () => {
     }
   });
 });
+

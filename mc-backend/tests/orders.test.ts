@@ -32,7 +32,7 @@ describe("Orders, Server Pricing, Ownership, Atomic Stock Concurrency & Razorpay
         password: "Password1"
       }),
       request(app).post("/api/auth/login").send({
-        identifier: "admin@martincortis.com",
+        identifier: "admin@marrisandmiller.com",
         password: "Admin@123"
       })
     ]);
@@ -369,3 +369,4 @@ describe("Orders, Server Pricing, Ownership, Atomic Stock Concurrency & Razorpay
     }
   });
 });
+

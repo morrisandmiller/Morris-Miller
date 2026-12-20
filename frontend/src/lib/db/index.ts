@@ -14,6 +14,7 @@ export * from "./stats";
 export * from "./reviews";
 export * from "./events";
 export * from "./support";
+export * from "./staff";
 
 export async function exportAllData(): Promise<StoreDatabaseSnapshot> {
   return apiFetch<StoreDatabaseSnapshot>("/api/admin/export", { auth: true });

@@ -16,6 +16,7 @@ import { paymentsRouter, webhooksRouter } from "./modules/payments/payments.rout
 import { productsRouter } from "./modules/products/products.routes";
 import { reviewsRouter } from "./modules/reviews/reviews.routes";
 import { settingsRouter } from "./modules/settings/settings.routes";
+import { staffRouter } from "./modules/staff/staff.routes";
 import { statsRouter } from "./modules/stats/stats.routes";
 import { adminSupportRouter, supportRouter } from "./modules/support/support.routes";
 import { uploadsRouter } from "./modules/uploads/uploads.routes";
@@ -77,6 +78,7 @@ export function createApp() {
   app.use("/api/payments", paymentsRouter);
   app.use("/api/webhooks", webhooksRouter);
   app.use("/api/admin/uploads", uploadsRouter);
+  app.use("/api/admin/staff", staffRouter);
   app.use("/api/events", publicEventsRouter);
   app.use("/api/admin/events", eventsRouter);
   app.use("/api/admin/support", adminSupportRouter);

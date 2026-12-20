@@ -2,13 +2,16 @@ import type { NextFunction, Request, Response } from "express";
 import { HttpError } from "../lib/errors";
 import { verifyAccessToken } from "../lib/jwt";
 import { prisma } from "../lib/prisma";
+import type { AdminSection } from "@prisma/client";
 
 export interface AuthenticatedUser {
   id: string;
   name: string;
   email: string;
   mobile: string;
-  role: "customer" | "admin";
+  role: "customer" | "admin" | "staff";
+  permissions: AdminSection[];
+  mustChangePassword: boolean;
 }
 
 declare global {
@@ -56,7 +59,9 @@ async function resolveUserFromAuthHeader(
       email: true,
       mobile: true,
       role: true,
-      blocked: true
+      blocked: true,
+      permissions: true,
+      mustChangePassword: true
     }
   });
 
@@ -78,7 +83,9 @@ async function resolveUserFromAuthHeader(
     name: user.name,
     email: user.email ?? "",
     mobile: user.mobile ?? "",
-    role: user.role
+    role: user.role,
+    permissions: user.permissions,
+    mustChangePassword: user.mustChangePassword
   };
 }
 

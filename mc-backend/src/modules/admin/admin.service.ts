@@ -774,6 +774,7 @@ export async function adminUpdateOrderNotes(
 
 export async function adminListCustomers(): Promise<UserProfileDto[]> {
   const rows = await prisma.user.findMany({
+    where: { role: { not: "staff" } },
     include: {
       addresses: {
         orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }]
@@ -793,7 +794,7 @@ export async function adminGetCustomer(userId: string): Promise<UserProfileDto> 
       }
     }
   });
-  if (!row) throw new HttpError(404, "Customer not found.");
+  if (!row || row.role === "staff") throw new HttpError(404, "Customer not found.");
   return serializeUser(row);
 }
 
@@ -808,7 +809,7 @@ export async function adminSetUserBlocked(
 
   return prisma.$transaction(async (tx) => {
     const target = await tx.user.findUnique({ where: { id: userId } });
-    if (!target) throw new HttpError(404, "Customer not found.");
+    if (!target || target.role === "staff") throw new HttpError(404, "Customer not found.");
 
     if (target.role === "admin" && blocked) {
       const activeAdmins = await tx.user.count({
@@ -860,7 +861,7 @@ export async function adminSetUserRole(
 
   return prisma.$transaction(async (tx) => {
     const target = await tx.user.findUnique({ where: { id: userId } });
-    if (!target) throw new HttpError(404, "User not found.");
+    if (!target || target.role === "staff") throw new HttpError(404, "User not found.");
 
     if (target.role === "admin" && role !== "admin") {
       const activeAdmins = await tx.user.count({

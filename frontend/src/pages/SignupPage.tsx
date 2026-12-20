@@ -47,7 +47,7 @@ export function SignupPage() {
   }, []);
 
   if (user) {
-    return <Navigate to={user.role === "admin" ? "/admin" : "/"} replace />;
+    return <Navigate to={user.mustChangePassword ? "/change-password" : user.role !== "customer" ? "/admin" : "/"} replace />;
   }
 
   const getErrors = () => {
