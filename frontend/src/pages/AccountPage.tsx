@@ -31,7 +31,7 @@ export function AccountPage() {
             Hello, {user.name}
           </h1>
           <p className="text-xs text-inkMuted mt-1">
-            Signed in to your Morris Miller rider &amp; member ledger.
+            Signed in to your Morris &amp; Miller rider &amp; member ledger.
           </p>
         </div>
 
