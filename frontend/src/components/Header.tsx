@@ -502,7 +502,7 @@ function MobileBottomNavigation({
         )}
         <span>{theme === "light" ? "Dark" : "Light"}</span>
       </button>
-      <Link to={user ? "/account/orders" : "/login"} aria-label="Account" className="mobile-bottom-navigation__item">
+      <Link to={user ? "/account" : "/login"} aria-label="Account" className="mobile-bottom-navigation__item">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
           <circle cx="12" cy="8" r="3.5" />
           <path strokeLinecap="round" d="M5 20c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5" />
