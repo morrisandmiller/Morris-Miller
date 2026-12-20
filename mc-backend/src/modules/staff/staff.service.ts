@@ -46,7 +46,7 @@ function temporaryPassword(): string {
 
 async function getStaffOrThrow(id: string) {
   const user = await prisma.user.findUnique({ where: { id } });
-  if (!user || user.role !== "staff") throw new HttpError(404, "Staff account not found.");
+  if (!user || user.role !== "staff") throw new HttpError(404, "Employee account not found.");
   return user;
 }
 
@@ -86,7 +86,7 @@ export async function createStaff(
           createdById: actor.id
         }
       });
-      await recordAuditLog(tx, actor, "Created staff account", "staff", created.id, created.name);
+      await recordAuditLog(tx, actor, "Created employee account", "staff", created.id, created.name);
       return created;
     });
     return { staff: serializeStaff(row), ...(!input.password ? { temporaryPassword: rawPassword } : {}) };
@@ -110,7 +110,7 @@ export async function updateStaff(id: string, input: StaffInput, actor: AuditAct
           ...(input.permissions !== undefined ? { permissions: input.permissions } : {})
         }
       });
-      await recordAuditLog(tx, actor, "Updated staff account", "staff", id, target.name);
+      await recordAuditLog(tx, actor, "Updated employee account", "staff", id, target.name);
       return row;
     });
     return serializeStaff(updated);
@@ -127,7 +127,7 @@ export async function setStaffBlocked(id: string, blocked: boolean, actor: Audit
     if (blocked) {
       await tx.refreshToken.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } });
     }
-    await recordAuditLog(tx, actor, blocked ? "Disabled staff account" : "Enabled staff account", "staff", id, target.name);
+    await recordAuditLog(tx, actor, blocked ? "Disabled employee account" : "Enabled employee account", "staff", id, target.name);
     return row;
   });
   return serializeStaff(updated);
@@ -140,7 +140,7 @@ export async function resetStaffPassword(id: string, actor: AuditActor, manualPa
   await prisma.$transaction(async (tx) => {
     await tx.user.update({ where: { id }, data: { passwordHash, mustChangePassword: !manualPassword } });
     await tx.refreshToken.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } });
-    await recordAuditLog(tx, actor, "Reset staff password", "staff", id, target.name);
+    await recordAuditLog(tx, actor, "Reset employee password", "staff", id, target.name);
   });
   return { ...(!manualPassword ? { temporaryPassword: rawPassword } : {}) };
 }
@@ -148,7 +148,7 @@ export async function resetStaffPassword(id: string, actor: AuditActor, manualPa
 export async function deleteStaff(id: string, actor: AuditActor) {
   const target = await getStaffOrThrow(id);
   await prisma.$transaction(async (tx) => {
-    await recordAuditLog(tx, actor, "Deleted staff account", "staff", id, target.name);
+    await recordAuditLog(tx, actor, "Deleted employee account", "staff", id, target.name);
     await tx.user.delete({ where: { id } });
   });
   return { ok: true };

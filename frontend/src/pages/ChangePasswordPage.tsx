@@ -38,7 +38,7 @@ export function ChangePasswordPage() {
   return (
     <AuthShell>
       <div className="mx-auto w-full max-w-md rounded border border-ruleLine bg-newsprint p-6 sm:p-8">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-rust">Staff account security</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-rust">Employee account security</p>
         <h1 className="mt-2 font-serif text-3xl text-ink">Set a new password</h1>
         <p className="mt-2 text-sm text-inkMuted">Choose a new password before continuing to the admin area.</p>
         <form onSubmit={(event) => void submit(event)} className="mt-6 space-y-4">

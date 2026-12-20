@@ -166,10 +166,10 @@ function AdminLayout({ children }: { children: ReactNode }) {
     { label: "Reviews", to: "/admin/reviews", section: "reviews" }, { label: "Events", to: "/admin/events", section: "events" },
     { label: "Coupons", to: "/admin/coupons", section: "coupons" }, { label: "Inventory", to: "/admin/inventory", section: "inventory" },
     { label: "Traffic Analysis", to: "/admin/traffic", section: "traffic" }, { label: "Customer Support", to: "/admin/support", section: "support" },
-    { label: "Activity Log", to: "/admin/activity", section: "activity" }, { label: "Settings", to: "/admin/settings", section: "settings" },
-    { label: "Staff", to: "/admin/staff", master: true }
+    { label: "Employees", to: "/admin/staff", master: true },
+    { label: "Activity Log", to: "/admin/activity", section: "activity" }, { label: "Settings", to: "/admin/settings", section: "settings" }
   ] as Array<{ label: string; to: string; section?: AdminSection; master?: boolean }>).filter((item) => item.to === "/admin" || (item.master ? user?.role === "admin" : user?.role === "admin" || Boolean(item.section && user?.permissions.includes(item.section))));
-  const roleLabel = user?.role === "staff" ? "STAFF" : "ADMIN";
+  const roleLabel = user?.role === "staff" ? "EMPLOYEE" : "ADMIN";
   return (
     <div className="min-h-screen bg-newsprintWarm text-ink">
       <header className="admin-mobile-header sticky top-0 z-30 flex h-16 items-center justify-between border-b border-ruleLine bg-newsprint px-4 lg:hidden print:hidden">
@@ -243,7 +243,7 @@ function Dashboard() {
       ["support", "Customer support", "/admin/support"], ["activity", "Activity log", "/admin/activity"],
       ["settings", "Settings", "/admin/settings"]
     ] as Array<[AdminSection, string, string]>).filter(([section]) => user.permissions.includes(section));
-    return <><PageTitle title={`Welcome, ${user.name}`} subtitle="Your staff dashboard. Open one of the sections assigned to you." />
+    return <><PageTitle title={`Welcome, ${user.name}`} subtitle="Your employee dashboard. Open one of the sections assigned to you." />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{sections.map(([section, label, to]) => <Link key={section} to={to} className={`${card} flex items-center justify-between p-5 text-sm font-medium hover:border-rust hover:text-rust`}><span>{label}</span><span aria-hidden="true">→</span></Link>)}</div>
       {sections.length === 0 && <p className={`${card} p-6 text-sm text-inkMuted`}>No sections have been assigned yet. Contact your master admin.</p>}
     </>;
