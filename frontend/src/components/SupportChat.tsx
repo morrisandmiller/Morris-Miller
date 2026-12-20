@@ -1,8 +1,10 @@
 import {
   useCallback,
   useEffect,
+  useRef,
   useState,
-  type FormEvent
+  type FormEvent,
+  type PointerEvent
 } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useStore } from "../context/StoreContext";
@@ -14,6 +16,23 @@ import {
 import type { SupportConversation } from "../types";
 
 const CONVERSATION_STORAGE_KEY = "mc-support-conversation-v1";
+const CHAT_POSITION_KEY = "mc-support-chat-position-v1";
+
+interface ChatPosition {
+  x: number;
+  y: number;
+}
+
+function readChatPosition(): ChatPosition {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(CHAT_POSITION_KEY) || "null") as Partial<ChatPosition> | null;
+    return parsed && Number.isFinite(parsed.x) && Number.isFinite(parsed.y)
+      ? { x: parsed.x as number, y: parsed.y as number }
+      : { x: 0, y: 0 };
+  } catch {
+    return { x: 0, y: 0 };
+  }
+}
 
 interface StoredSupportRef {
   id: string;
@@ -49,6 +68,19 @@ export function SupportChat() {
   const [isMobile, setIsMobile] = useState(() =>
     window.matchMedia("(max-width: 639px)").matches
   );
+  const [chatPosition, setChatPosition] = useState<ChatPosition>(() => readChatPosition());
+  const widgetRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    startLeft: number;
+    startTop: number;
+    originX: number;
+    originY: number;
+    moved: boolean;
+  } | null>(null);
+  const suppressClickRef = useRef(false);
 
   const storageKey = `${CONVERSATION_STORAGE_KEY}:${user?.id || "guest"}`;
 
@@ -175,10 +207,66 @@ export function SupportChat() {
     setError(null);
   };
 
+  const handleDragStart = (event: PointerEvent<HTMLButtonElement>) => {
+    if (!isMobile || !event.isPrimary) return;
+    const rect = widgetRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startLeft: rect.left,
+      startTop: rect.top,
+      originX: chatPosition.x,
+      originY: chatPosition.y,
+      moved: false
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handleDragMove = (event: PointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    if (!isMobile || !drag || drag.pointerId !== event.pointerId) return;
+    const deltaX = event.clientX - drag.startX;
+    const deltaY = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(deltaX, deltaY) < 6) return;
+    drag.moved = true;
+
+    const widget = widgetRef.current;
+    if (!widget) return;
+    const width = widget.offsetWidth;
+    const height = widget.offsetHeight;
+    const left = Math.min(Math.max(8, drag.startLeft + deltaX), window.innerWidth - width - 8);
+    const top = Math.min(Math.max(8, drag.startTop + deltaY), window.innerHeight - height - 8);
+    setChatPosition({
+      x: drag.originX + left - drag.startLeft,
+      y: drag.originY + top - drag.startTop
+    });
+  };
+
+  const handleDragEnd = (event: PointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (drag.moved) {
+      suppressClickRef.current = true;
+      window.setTimeout(() => { suppressClickRef.current = false; }, 0);
+      try {
+        window.localStorage.setItem(CHAT_POSITION_KEY, JSON.stringify(chatPosition));
+      } catch {
+        // Keep the current position for this page when storage is unavailable.
+      }
+    }
+    dragRef.current = null;
+  };
+
   if (isMobile && (isBagOpen || isProductModalOpen)) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 sm:bottom-6 sm:right-6">
+    <div
+      ref={widgetRef}
+      style={{ transform: isMobile ? `translate3d(${chatPosition.x}px, ${chatPosition.y}px, 0)` : undefined }}
+      className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-3 z-50 sm:bottom-6 sm:right-6"
+    >
       {open && (
         <section
           aria-label="Customer support chat"
@@ -318,9 +406,16 @@ export function SupportChat() {
 
       <button
         type="button"
-        onClick={() => setOpen((current) => !current)}
+        onPointerDown={handleDragStart}
+        onPointerMove={handleDragMove}
+        onPointerUp={handleDragEnd}
+        onPointerCancel={handleDragEnd}
+        onClick={() => {
+          if (suppressClickRef.current) return;
+          setOpen((current) => !current);
+        }}
         aria-label={open ? "Close support chat" : "Open support chat"}
-        className="ml-auto flex h-14 items-center gap-2 rounded-full bg-rust px-5 text-xs font-semibold text-newsprint shadow-lg hover:bg-rustHover cursor-pointer"
+        className={`ml-auto flex h-14 items-center gap-2 rounded-full bg-rust px-5 text-xs font-semibold text-newsprint shadow-lg hover:bg-rustHover cursor-pointer ${isMobile ? "touch-none cursor-grab active:cursor-grabbing" : ""}`}
       >
         <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.42-4.03 8-9 8a9.8 9.8 0 0 1-4-.84L3 21l1.55-4.03A7.5 7.5 0 0 1 3 12c0-4.42 4.03-8 9-8s9 3.58 9 8Z" />
