@@ -643,16 +643,13 @@ function EventsAdmin() {
   const { products } = useAdminData();
   const { showToast } = useToast();
   const [events, setEvents] = useState<SaleEvent[]>([]);
-  const [title, setTitle] = useState("");
   const [posterUrl, setPosterUrl] = useState("");
-  const [discountPercent, setDiscountPercent] = useState("10");
   const [startAt, setStartAt] = useState(
     toDateTimeLocal(new Date(Date.now() - 60_000))
   );
   const [endAt, setEndAt] = useState(
     toDateTimeLocal(new Date(Date.now() + 24 * 60 * 60 * 1000))
   );
-  const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<SaleEvent | null>(null);
@@ -674,32 +671,30 @@ function EventsAdmin() {
     setError("");
     const start = new Date(startAt);
     const end = new Date(endAt);
+    const publishedProductIds = products.filter((product) => product.published).map((product) => product.id);
     if (
-      !title.trim() ||
-      selectedProducts.length === 0 ||
       !posterUrl ||
+      publishedProductIds.length === 0 ||
       !Number.isFinite(start.getTime()) ||
       !Number.isFinite(end.getTime()) ||
       end <= start
     ) {
-      setError("Add a title, products, and a valid start/end time.");
+      setError(publishedProductIds.length === 0 ? "Publish at least one product before creating an event." : "Choose an event poster and a valid start/end time.");
       return;
     }
     try {
       setIsSaving(true);
       const uploadedPosterUrl = await uploadAdminImage(posterUrl);
       const created = await createSaleEvent({
-        title: title.trim(),
+        title: "Storewide Sale",
         posterUrl: uploadedPosterUrl,
-        discountPercent: Number(discountPercent),
-        productIds: selectedProducts,
+        discountPercent: 10,
+        productIds: publishedProductIds,
         startAt: start.toISOString(),
         endAt: end.toISOString()
       });
       setEvents((prev) => [created, ...prev]);
-      setTitle("");
       setPosterUrl("");
-      setSelectedProducts([]);
       showToast(
         start.getTime() <= Date.now()
           ? "Sale event created and started."
@@ -729,28 +724,6 @@ function EventsAdmin() {
         onSubmit={(e) => void save(e)}
         className={`${card} mb-5 grid gap-4 p-4 sm:grid-cols-2`}
       >
-        <FormField label="Event name" htmlFor="event-title">
-          <input
-            id="event-title"
-            required
-            className={input}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Big Sale"
-          />
-        </FormField>
-        <FormField label="Discount (%)" htmlFor="event-discount">
-          <input
-            id="event-discount"
-            required
-            min="1"
-            max="90"
-            type="number"
-            className={input}
-            value={discountPercent}
-            onChange={(e) => setDiscountPercent(e.target.value)}
-          />
-        </FormField>
         <FormField
           label="Event poster"
           htmlFor="event-poster"
@@ -822,30 +795,6 @@ function EventsAdmin() {
             onChange={(e) => setEndAt(e.target.value)}
           />
         </FormField>
-        <fieldset className="sm:col-span-2">
-          <legend className="mb-2 text-xs font-medium">Selected products</legend>
-          <div className="grid max-h-64 gap-2 overflow-y-auto rounded border border-ruleLine p-3 sm:grid-cols-2 lg:grid-cols-3">
-            {products.filter((product) => product.published).map((product) => (
-              <label
-                key={product.id}
-                className="flex items-center gap-2 text-xs"
-              >
-                <input
-                  type="checkbox"
-                  checked={selectedProducts.includes(product.id)}
-                  onChange={(e) =>
-                    setSelectedProducts((prev) =>
-                      e.target.checked
-                        ? [...prev, product.id]
-                        : prev.filter((id) => id !== product.id)
-                    )
-                  }
-                />
-                <span>{product.title}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
         {error && <p className="text-xs text-rose-700 sm:col-span-2">{error}</p>}
         <div className="sm:col-span-2">
           <button type="submit" disabled={isSaving} className={`${primary} disabled:cursor-wait disabled:opacity-60`}>
