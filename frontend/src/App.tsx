@@ -24,6 +24,7 @@ import { CustomerOrderDetailPage } from "./pages/CustomerOrderDetailPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { TrackOrderPage } from "./pages/TrackOrderPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { FavoritesPage } from "./pages/FavoritesPage";
 
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 
@@ -52,6 +53,7 @@ export function App() {
                     <Route path="/men" element={<CategoryPage />} />
                     <Route path="/women" element={<CategoryPage />} />
                     <Route path="/accessories" element={<CategoryPage />} />
+                    <Route path="/favorites" element={<FavoritesPage />} />
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                     <Route path="/reset-password" element={<ResetPasswordPage />} />

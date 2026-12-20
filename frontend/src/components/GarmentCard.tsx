@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useSettings } from "../context/SettingsContext";
 import { useStore } from "../context/StoreContext";
 import {
@@ -6,6 +7,7 @@ import {
   getProductStockLabel
 } from "../lib/db";
 import { formatINR, getDefaultSize, getStockBadgeStyle } from "../lib/format";
+import { shareProduct } from "../lib/shareProduct";
 import type { Product } from "../types";
 
 const CARD_FALLBACK_IMAGE =
@@ -17,8 +19,9 @@ interface GarmentCardProps {
 }
 
 export function GarmentCard({ item, previewOnly = false }: GarmentCardProps) {
-  const { cardChosenSize, setCardSize, addToBag, openProductModal } = useStore();
+  const { cardChosenSize, setCardSize, addToBag, openProductModal, isFavorite, toggleFavorite } = useStore();
   const { settings } = useSettings();
+  const [shareCopied, setShareCopied] = useState(false);
 
   const status = getProductStatus(item, settings.lowStockThreshold);
   const stockLabel = getProductStockLabel(item, settings.lowStockThreshold);
@@ -63,6 +66,43 @@ export function GarmentCard({ item, previewOnly = false }: GarmentCardProps) {
           >
             {stockLabel}
           </span>
+          {!previewOnly && (
+            <div className="absolute top-3 right-3 flex gap-2">
+              <button
+                type="button"
+                aria-label={shareCopied ? "Product link copied" : `Share ${item.title}`}
+                title={shareCopied ? "Link copied" : "Share product"}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  void shareProduct(item).then((result) => {
+                    if (result !== "copied") return;
+                    setShareCopied(true);
+                    window.setTimeout(() => setShareCopied(false), 1800);
+                  });
+                }}
+                className="w-9 h-9 rounded-full bg-white/95 text-ink shadow flex items-center justify-center hover:text-rust"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="w-4 h-4">
+                  <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
+                  <path strokeLinecap="round" d="m8.7 10.5 6.6-4m-6.6 7 6.6 4" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                aria-label={isFavorite(item.id) ? `Remove ${item.title} from favorites` : `Add ${item.title} to favorites`}
+                aria-pressed={isFavorite(item.id)}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  toggleFavorite(item.id);
+                }}
+                className={`w-9 h-9 rounded-full bg-white/95 shadow flex items-center justify-center ${isFavorite(item.id) ? "text-rust" : "text-ink hover:text-rust"}`}
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill={isFavorite(item.id) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" className="w-4 h-4">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M20.8 8.6c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.6 4.6 0 0112 6a4.6 4.6 0 018.8 2.6z" />
+                </svg>
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Title, Price & Fabric Specs */}

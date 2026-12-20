@@ -10,6 +10,7 @@ export function Header() {
   const navigate = useNavigate();
   const {
     totalUnits,
+    favoriteIds,
     headerSearchQuery,
     setHeaderSearchQuery,
     isSearchOpen,
@@ -206,6 +207,18 @@ export function Header() {
               <path strokeLinecap="round" d="M20 20l-3.5-3.5" />
             </svg>
           </button>
+
+          <Link
+            to="/favorites"
+            aria-label={`Favorites, ${favoriteIds.length} saved`}
+            title="Favorites"
+            className="relative min-w-[40px] min-h-[40px] inline-flex items-center justify-center p-2 rounded text-ink hover:text-rust transition-colors"
+          >
+            <svg aria-hidden="true" className="w-[19px] h-[19px]" fill={location.pathname === "/favorites" ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M20.8 8.6c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.6 4.6 0 0112 6a4.6 4.6 0 018.8 2.6z" />
+            </svg>
+            {favoriteIds.length > 0 && <span className="absolute top-0.5 right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rust text-newsprint text-[10px] font-semibold flex items-center justify-center">{favoriteIds.length > 9 ? "9+" : favoriteIds.length}</span>}
+          </Link>
 
           {user ? (
             <div ref={userMenuRef} className="relative">
@@ -437,7 +450,8 @@ function MobileBottomNavigation({
   user: ReturnType<typeof useAuth>["user"];
   openBagDrawer: () => void;
 }) {
-  const { totalUnits } = useStore();
+  const { totalUnits, favoriteIds } = useStore();
+  const location = useLocation();
 
   return (
     <nav aria-label="Mobile navigation" className="mobile-bottom-navigation md:hidden">
@@ -460,6 +474,12 @@ function MobileBottomNavigation({
         </svg>
         <span>Search</span>
       </button>
+      <Link to="/favorites" aria-label={`Favorites, ${favoriteIds.length} saved`} className="mobile-bottom-navigation__item">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill={location.pathname === "/favorites" ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M20.8 8.6c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.6 4.6 0 0112 6a4.6 4.6 0 018.8 2.6z" />
+        </svg>
+        <span>Saved</span>
+      </Link>
       <button
         type="button"
         aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}

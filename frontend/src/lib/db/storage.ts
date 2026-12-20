@@ -9,7 +9,8 @@ export const STORAGE_KEYS = {
   SETTINGS: "mc_settings",
   ACTIVITY: "mc_activity",
   REVIEWS: "mc_reviews",
-  BAG: "mc_bag"
+  BAG: "mc_bag",
+  FAVORITES: "mc_favorites"
 } as const;
 
 export const DB_CHANGE_EVENT = "mc-db-change";

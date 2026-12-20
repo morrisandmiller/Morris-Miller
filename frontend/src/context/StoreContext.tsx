@@ -62,6 +62,11 @@ interface StoreContextValue {
   removeBagItem: (index: number) => void;
   clearBag: () => void;
   closeAllOverlays: () => void;
+
+  // Saved products
+  favoriteIds: string[];
+  isFavorite: (id: string) => boolean;
+  toggleFavorite: (id: string) => void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -77,6 +82,16 @@ function readInitialBag(): BagItem[] {
     return Array.isArray(parsed) ? parsed : INITIAL_BAG;
   } catch {
     return INITIAL_BAG;
+  }
+}
+
+function readInitialFavorites(): string[] {
+  try {
+    if (typeof window === "undefined") return [];
+    const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEYS.FAVORITES) || "[]") as unknown;
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
+  } catch {
+    return [];
   }
 }
 
@@ -106,6 +121,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [modalQty, setModalQty] = useState<number>(1);
 
   const [bag, setBag] = useState<BagItem[]>(() => readInitialBag());
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() => readInitialFavorites());
   const [isBagOpen, setIsBagOpen] = useState<boolean>(false);
 
   const activeModalItem = useMemo(
@@ -121,11 +137,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     persistBag(bag);
   }, [bag]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(favoriteIds));
+    } catch {
+      // Keep favorites available for this page even if storage is unavailable.
+    }
+  }, [favoriteIds]);
+
   // Cross-tab sync for bag
   useEffect(() => {
     const handleStorage = (e: StorageEvent) => {
       if (e.key === STORAGE_KEYS.BAG) {
         setBag(readInitialBag());
+      }
+      if (e.key === STORAGE_KEYS.FAVORITES) {
+        setFavoriteIds(readInitialFavorites());
       }
     };
     window.addEventListener("storage", handleStorage);
@@ -241,6 +268,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setBag([]);
   }, []);
 
+  const isFavorite = useCallback((id: string) => favoriteIds.includes(id), [favoriteIds]);
+
+  const toggleFavorite = useCallback((id: string) => {
+    setFavoriteIds((current) =>
+      current.includes(id) ? current.filter((favoriteId) => favoriteId !== id) : [...current, id]
+    );
+  }, []);
+
   const totalUnits = useMemo(
     () => bag.reduce((acc, item) => acc + item.qty, 0),
     [bag]
@@ -301,7 +336,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     incrementBagItem,
     removeBagItem,
     clearBag,
-    closeAllOverlays
+    closeAllOverlays,
+    favoriteIds,
+    isFavorite,
+    toggleFavorite
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

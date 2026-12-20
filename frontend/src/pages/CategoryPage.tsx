@@ -25,13 +25,13 @@ import { NotFoundPage } from "./NotFoundPage";
 const PAGE_SIZE = 8;
 
 export function CategoryPage() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const slug = pathname.replace(/^\//, "") as CategorySlug;
   const meta = CATEGORY_META[slug];
 
   const { publishedProducts, loading, error, refreshProducts } = useProducts();
   const { settings } = useSettings();
-  const { headerSearchQuery, setHeaderSearchQuery } = useStore();
+  const { headerSearchQuery, setHeaderSearchQuery, openProductModal } = useStore();
   const [selectedWaist, setSelectedWaist] = useState<WaistFilter>("All");
   const [inStockOnly, setInStockOnly] = useState<boolean>(true);
   const [localSearch, setLocalSearch] = useState<string>("");
@@ -54,6 +54,15 @@ export function CategoryPage() {
       document.title = meta.pageTitle;
     }
   }, [meta]);
+
+  useEffect(() => {
+    const productSlug = new URLSearchParams(search).get("product");
+    if (!productSlug || loading || !meta) return;
+    const product = publishedProducts.find(
+      (item) => item.slug === productSlug && item.category === meta.category
+    );
+    if (product) openProductModal(product.id);
+  }, [search, loading, meta, publishedProducts, openProductModal]);
 
   const filteredProducts = useMemo(() => {
     if (!meta) return [];

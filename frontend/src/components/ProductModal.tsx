@@ -17,6 +17,7 @@ import {
   getStockBadgeStyle
 } from "../lib/format";
 import type { Review } from "../types";
+import { shareProduct } from "../lib/shareProduct";
 import { StarRating } from "./ui/StarRating";
 
 const MODAL_FALLBACK_IMAGE =
@@ -36,6 +37,7 @@ export function ProductModal() {
   const [revComment, setRevComment] = useState("");
   const [revError, setRevError] = useState<string | null>(null);
   const [revSaving, setRevSaving] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState("");
   const {
     activeModalItem,
     isProductModalOpen,
@@ -45,7 +47,9 @@ export function ProductModal() {
     decModalQty,
     incModalQty,
     closeProductModal,
-    addToBag
+    addToBag,
+    isFavorite,
+    toggleFavorite
   } = useStore();
 
   const status = activeModalItem
@@ -65,6 +69,18 @@ export function ProductModal() {
     reviewRatingFilter === "all"
       ? reviews
       : reviews.filter((review) => review.rating === reviewRatingFilter);
+
+  const handleShareProduct = async () => {
+    if (!activeModalItem) return;
+    const result = await shareProduct(activeModalItem);
+    if (result === "copied") {
+      setShareFeedback("Product link copied");
+      window.setTimeout(() => setShareFeedback(""), 2000);
+    } else if (result === "shared") {
+      setShareFeedback("Product shared");
+      window.setTimeout(() => setShareFeedback(""), 2000);
+    }
+  };
   useEffect(() => {
     setSelectedImage(activeModalItem?.image || "");
     setReviewFormOpen(false);
@@ -222,6 +238,34 @@ export function ProductModal() {
                   )}
                 </p>
               </div>
+
+              {activeModalItem && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={isFavorite(activeModalItem.id)}
+                    onClick={() => toggleFavorite(activeModalItem.id)}
+                    className={`inline-flex items-center gap-2 rounded border px-3 py-2 text-xs transition-colors ${isFavorite(activeModalItem.id) ? "border-rust text-rust" : "border-ruleLine text-ink hover:border-rust hover:text-rust"}`}
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill={isFavorite(activeModalItem.id) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" className="h-4 w-4">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M20.8 8.6c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.6 4.6 0 0112 6a4.6 4.6 0 018.8 2.6z" />
+                    </svg>
+                    {isFavorite(activeModalItem.id) ? "Saved to favorites" : "Add to favorites"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleShareProduct()}
+                    className="inline-flex items-center gap-2 rounded border border-ruleLine px-3 py-2 text-xs text-ink hover:border-rust hover:text-rust transition-colors"
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-4 w-4">
+                      <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
+                      <path strokeLinecap="round" d="m8.7 10.5 6.6-4m-6.6 7 6.6 4" />
+                    </svg>
+                    Share product
+                  </button>
+                  {shareFeedback && <span role="status" className="text-xs text-inkMuted">{shareFeedback}</span>}
+                </div>
+              )}
 
               <div
                 id="modal-specs"
