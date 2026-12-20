@@ -23,14 +23,14 @@ function wrapEmailHtml(title: string, bodyHtml: string): string {
 <body style="margin:0;padding:24px;background:#F8F8F7;font-family:Inter,Arial,sans-serif;color:#1D1D1D;">
   <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E5E5E5;border-radius:4px;overflow:hidden;">
     <div style="padding:20px 24px;border-bottom:1px solid #E5E5E5;background:#FFFFFF;">
-      <p style="margin:0;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#B84A1A;font-weight:600;">MORRIS MILLER</p>
+      <p style="margin:0;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#B84A1A;font-weight:600;">MORRIS &amp; MILLER</p>
       <h1 style="margin:6px 0 0;font-size:22px;font-weight:500;color:#1D1D1D;">${escapeHtml(title)}</h1>
     </div>
     <div style="padding:24px;font-size:14px;line-height:1.6;color:#333333;">
       ${bodyHtml}
     </div>
     <div style="padding:16px 24px;border-top:1px solid #E5E5E5;background:#F8F8F7;font-size:12px;color:#666666;">
-      Morris Miller &bull; Engineered Cargos &amp; Utility Trousers
+      Morris &amp; Miller &bull; Engineered Cargos &amp; Utility Trousers
     </div>
   </div>
 </body>
@@ -151,11 +151,11 @@ export async function sendSmsViaMsg91(mobile: string, code: string): Promise<boo
 }
 
 export function buildOtpEmail(code: string): { subject: string; text: string; html: string } {
-  const subject = `${code} is your Morris Miller verification code`;
-  const text = `Your Morris Miller one-time verification code is ${code}. It expires in 5 minutes.`;
+  const subject = `${code} is your Morris & Miller verification code`;
+  const text = `Your Morris & Miller one-time verification code is ${code}. It expires in 5 minutes.`;
   const html = wrapEmailHtml(
     "One-Time Verification Code",
-    `<p>Use this 6-digit verification code to sign in to your Morris Miller account:</p>
+    `<p>Use this 6-digit verification code to sign in to your Morris &amp; Miller account:</p>
      <p style="margin:18px 0;font-size:28px;font-weight:700;letter-spacing:6px;color:#1D1D1D;">${escapeHtml(code)}</p>
      <p style="color:#555555;font-size:13px;">This code expires in 5 minutes. If you did not request it, you can ignore this message.</p>`
   );
@@ -166,8 +166,8 @@ export function buildPasswordResetEmail(
   code: string,
   resetUrl: string
 ): { subject: string; text: string; html: string } {
-  const subject = `Reset your Morris Miller password (${code})`;
-  const text = `Your Morris Miller password reset code is ${code}. It expires in 15 minutes.\n\nReset link: ${resetUrl}`;
+  const subject = `Reset your Morris & Miller password (${code})`;
+  const text = `Your Morris & Miller password reset code is ${code}. It expires in 15 minutes.\n\nReset link: ${resetUrl}`;
   const html = wrapEmailHtml(
     "Reset Your Password",
     `<p>Enter this 6-digit reset code to choose a new password:</p>
@@ -203,7 +203,7 @@ export async function notifyOrderPlaced(order: {
 
   await sendEmail({
     to: order.customerEmail,
-    subject: `Order Confirmed: ${order.id} — Morris Miller`,
+    subject: `Order Confirmed: ${order.id} — Morris & Miller`,
     text: `Thank you ${order.customerName}! Your order ${order.id} (Total: Rs.${order.total}, Payment: ${order.paymentMethod}) has been placed.\n\nItems:\n${itemsListText}\n\nTrack your order: ${orderLink}`,
     html: wrapEmailHtml(
       `Order Confirmed — ${order.id}`,
