@@ -415,12 +415,13 @@ export function SupportChat() {
           setOpen((current) => !current);
         }}
         aria-label={open ? "Close support chat" : "Open support chat"}
-        className={`ml-auto flex h-14 items-center gap-2 rounded-full bg-rust px-5 text-xs font-semibold text-newsprint shadow-lg hover:bg-rustHover cursor-pointer ${isMobile ? "touch-none cursor-grab active:cursor-grabbing" : ""}`}
+        aria-expanded={open}
+        className={`support-chat-toggle ml-auto flex h-14 items-center gap-2 rounded-full bg-rust px-4 text-xs font-semibold text-newsprint shadow-lg hover:bg-rustHover cursor-pointer ${isMobile ? "touch-none cursor-grab active:cursor-grabbing" : ""}`}
       >
         <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.42-4.03 8-9 8a9.8 9.8 0 0 1-4-.84L3 21l1.55-4.03A7.5 7.5 0 0 1 3 12c0-4.42 4.03-8 9-8s9 3.58 9 8Z" />
         </svg>
-        {open ? "Close" : "Chat with us"}
+        <span className="support-chat-label whitespace-nowrap">{open ? "Close" : "Chat with us"}</span>
       </button>
     </div>
   );

@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+@media (hover: hover) and (pointer: fine) {
+  .support-chat-label {
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-width 180ms ease, opacity 180ms ease;
+  }
+
+  .support-chat-toggle:hover .support-chat-label,
+  .support-chat-toggle:focus-visible .support-chat-label,
+  .support-chat-toggle[aria-expanded="true"] .support-chat-label {
+    max-width: 7rem;
+    opacity: 1;
+  }
+}
+
 :root {
   color-scheme: light;
   --color-newsprint: 255 255 255;
