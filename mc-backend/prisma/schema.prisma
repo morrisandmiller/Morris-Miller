@@ -1,0 +1,352 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  customer
+  admin
+}
+
+enum ProductCategory {
+  men
+  women
+  accessories
+}
+
+enum OrderStatus {
+  placed
+  confirmed
+  packed
+  shipped
+  out_for_delivery
+  delivered
+  cancelled
+  return_requested
+  returned
+}
+
+enum PaymentMethod {
+  COD
+  UPI
+  CARD
+}
+
+enum PaymentStatus {
+  pending
+  paid
+  refunded
+}
+
+enum TimelineActor {
+  system
+  admin
+  customer
+}
+
+enum CouponType {
+  percent
+  flat
+}
+
+enum ActivityEntity {
+  product
+  order
+  user
+  coupon
+  settings
+  review
+}
+
+enum ChatSender {
+  customer
+  admin
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  email         String?        @unique
+  mobile        String?        @unique
+  passwordHash  String
+  role          Role           @default(customer)
+  blocked       Boolean        @default(false)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  addresses     Address[]
+  orders        Order[]
+  refreshTokens RefreshToken[]
+  reviews       Review[]
+  supportChats  ChatConversation[]
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName  String
+  mobile    String
+  line1     String
+  line2     String?
+  city      String
+  state     String
+  pincode   String
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model OtpChallenge {
+  id          String    @id @default(cuid())
+  identifier  String
+  channel     String
+  codeHash    String
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(5)
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([identifier, createdAt])
+}
+
+model Product {
+  id             String          @id
+  slug           String          @unique
+  title          String          @unique
+  category       ProductCategory
+  color          String          @default("")
+  price          Int
+  compareAtPrice Int?
+  shippingCost   Int?
+  specs          String          @default("")
+  description    String          @default("")
+  image          String
+  gallery        String[]        @default([])
+  sizes          String[]
+  featured       Boolean         @default(false)
+  published      Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  stockEntries   ProductStock[]
+  reviews        Review[]
+}
+
+model SaleEvent {
+  id              String   @id @default(cuid())
+  title           String
+  posterUrl       String?
+  videoUrl        String?
+  discountPercent Int
+  productIds      String[] @default([])
+  startAt         DateTime
+  endAt           DateTime
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([startAt])
+  @@index([endAt])
+}
+
+model ProductStock {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size      String
+  qty       Int     @default(0)
+
+  @@unique([productId, size])
+  @@index([productId])
+}
+
+model Order {
+  id                String               @id
+  userId            String
+  user              User                 @relation(fields: [userId], references: [id])
+  customerName      String
+  customerEmail     String
+  customerMobile    String
+  subtotal          Int
+  discount          Int
+  shipping          Int
+  total             Int
+  couponCode        String?
+  addressSnapshot   Json
+  paymentMethod     PaymentMethod
+  paymentStatus     PaymentStatus        @default(pending)
+  razorpayOrderId   String?              @unique
+  razorpayPaymentId String?              @unique
+  status            OrderStatus          @default(placed)
+  courier           String?
+  trackingNumber    String?
+  expectedDelivery  String?
+  adminNotes        String?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  items             OrderItem[]
+  timeline          OrderTimelineEntry[]
+
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+model OrderItem {
+  id        String @id @default(cuid())
+  orderId   String
+  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  title     String
+  image     String
+  size      String
+  qty       Int
+  price     Int
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model OrderTimelineEntry {
+  id      String        @id @default(cuid())
+  orderId String
+  order   Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status  OrderStatus
+  at      DateTime      @default(now())
+  note    String?
+  by      TimelineActor
+
+  @@index([orderId, at])
+}
+
+model Coupon {
+  code        String     @id
+  type        CouponType
+  value       Int
+  minSubtotal Int        @default(0)
+  active      Boolean    @default(true)
+  expiresAt   String?
+  usedCount   Int        @default(0)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model StoreSettings {
+  id                    String   @id @default("default")
+  storeName             String   @default("MORRIS MILLER")
+  freeShippingThreshold Int      @default(1999)
+  shippingFee           Int      @default(99)
+  lowStockThreshold     Int      @default(5)
+  supportEmail          String   @default("support@martincortis.com")
+  supportPhone          String   @default("+91 6202477456")
+  announcement          String?
+  whatsappUrl           String?
+  instagramUrl          String?
+  facebookUrl           String?
+  twitterUrl            String?
+  updatedAt             DateTime @updatedAt
+}
+
+model ActivityLog {
+  id        String         @id @default(cuid())
+  at        DateTime       @default(now())
+  adminId   String
+  adminName String
+  action    String
+  entity    ActivityEntity
+  entityId  String?
+  detail    String?
+
+  @@index([at])
+  @@index([entity])
+}
+
+model WebhookEvent {
+  id          String   @id
+  provider    String
+  eventType   String
+  processedAt DateTime @default(now())
+}
+
+model SiteStats {
+  id             String   @id @default("default")
+  totalVisits    Int      @default(0)
+  uniqueVisitors Int      @default(0)
+  memberVisits   Int      @default(0)
+  updatedAt      DateTime @updatedAt
+}
+
+model SiteVisitor {
+  visitorId      String   @id
+  lastUserId     String?
+  visitCount     Int      @default(1)
+  firstVisitedAt DateTime @default(now())
+  lastSeenAt     DateTime @default(now())
+
+  @@index([lastSeenAt])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  productId  String?
+  product    Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  authorName String
+  location   String   @default("")
+  rating     Int
+  title      String   @default("")
+  comment    String
+  verified   Boolean  @default(false)
+  published  Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([productId, published, createdAt])
+  @@index([published, createdAt])
+}
+
+model ChatConversation {
+  id               String        @id @default(cuid())
+  customerName     String
+  customerEmail    String
+  userId           String?
+  user             User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status           String        @default("open")
+  unreadByAdmin    Int           @default(1)
+  unreadByCustomer Int           @default(0)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  messages         ChatMessage[]
+
+  @@index([status, updatedAt])
+  @@index([userId])
+}
+
+model ChatMessage {
+  id             String           @id @default(cuid())
+  conversationId String
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         ChatSender
+  senderName     String
+  text           String
+  createdAt      DateTime         @default(now())
+
+  @@index([conversationId, createdAt])
+}

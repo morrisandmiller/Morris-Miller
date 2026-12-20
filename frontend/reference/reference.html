@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITALIAN COLONY — Engineered Cargos &amp; Utility Trousers</title>
+
+  <!-- Google Fonts: Playfair Display, Cormorant Garamond & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Crisp White & Terracotta Design Tokens -->
+  <script>
+    if (typeof tailwind !== "undefined") {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              newsprint: "#FFFFFF",
+              newsprintWarm: "#F8F8F7",
+              newsprintDeep: "#EFECE6",
+              ink: "#1D1D1D",
+              inkMuted: "#555555",
+              ruleLine: "#E5E5E5",
+              rust: "#B84A1A",
+              rustHover: "#9A3B12"
+            },
+            fontFamily: {
+              serif: ['"Playfair Display"', '"Cormorant Garamond"', "Georgia", "serif"],
+              crest: ['"Cormorant Garamond"', "Georgia", "serif"],
+              sans: ['"Inter"', "-apple-system", "BlinkMacSystemFont", "sans-serif"]
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    /* Clean, bright white surface */
+    body {
+      background-color: #FFFFFF;
+      color: #1D1D1D;
+      font-family: "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Hero section exact layout & subtle left-only gradient */
+    .hero-section {
+      position: relative;
+      width: 100%;
+      min-height: 640px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      background-color: #E6E7E9;
+    }
+
+    .hero-banner-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 75% center;
+      opacity: 1;
+      filter: none;
+      z-index: 0;
+    }
+
+    .hero-newsprint-wash {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.35) 0%,
+        rgba(255, 255, 255, 0.10) 35%,
+        rgba(255, 255, 255, 0) 55%
+      );
+    }
+
+    @media (max-width: 768px) {
+      .hero-banner-img {
+        object-position: 80% center;
+      }
+
+      .hero-newsprint-wash {
+        background: rgba(255, 255, 255, 0.5);
+      }
+    }
+
+    /* Subtle text halo so left typography stays sharp over misty mountains */
+    .hero-text-halo {
+      text-shadow: 0 1px 12px rgba(255, 255, 255, 0.6);
+    }
+
+    /* Calm product image hover zoom */
+    .garment-img {
+      transition: transform 0.45s ease;
+    }
+    .garment-card:hover .garment-img {
+      transform: scale(1.03);
+    }
+
+    /* Modal & Drawer transitions */
+    .overlay-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .overlay-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .slide-drawer {
+      transform: translateX(100%);
+      transition: transform 0.28s ease;
+    }
+    .overlay-backdrop.is-open .slide-drawer {
+      transform: translateX(0);
+    }
+
+    /* ========================================================================
+       SHIRT BEFORE / AFTER COMPARISON SLIDER
+       ======================================================================== */
+    .compare {
+      border-top: 1px solid #E5E5E5;
+      background-color: #FFFFFF;
+      padding: 56px 16px 64px;
+    }
+
+    .compare h2 {
+      font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2rem, 3.6vw, 2.75rem);
+      font-weight: 400;
+      line-height: 1.12;
+      text-align: center;
+      color: #1D1D1D;
+      margin: 0 0 32px;
+    }
+
+    .cmp {
+      position: relative;
+      aspect-ratio: 1350 / 1380;
+      max-width: 640px;
+      margin: 0 auto;
+      overflow: hidden;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+      border: 1px solid #E5E5E5;
+      border-radius: 2px;
+      background-color: #E2E2E0;
+      --p: 50%;
+    }
+
+    .cmp img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    /* Top layer ("Our shirt") clipped from left edge up to --p */
+    .cmp-b {
+      clip-path: inset(0 0 0 var(--p));
+      z-index: 2;
+    }
+
+    /* Top-left and top-right labels */
+    .cmp .tag {
+      position: absolute;
+      top: 14px;
+      z-index: 3;
+      background: #FFFFFF;
+      color: #1D1D1D;
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 600;
+      font-variant: small-caps;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      pointer-events: none;
+    }
+    .cmp .tl { left: 14px; }
+    .cmp .tr { right: 14px; }
+
+    /* Bottom-left and bottom-right spec cards */
+    .cmp-spec {
+      position: absolute;
+      bottom: 14px;
+      z-index: 3;
+      width: calc(50% - 22px);
+      max-width: 280px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #1D1D1D;
+      padding: 12px 14px;
+      border-radius: 2px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.10);
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    .cmp-spec-l { left: 14px; }
+    .cmp-spec-r { right: 14px; }
+
+    .cmp-spec ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cmp-spec li {
+      font-size: 11.5px;
+      line-height: 1.38;
+      color: #3D3D3D;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #EFEFEF;
+    }
+    .cmp-spec li:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .cmp-spec li strong {
+      color: #1D1D1D;
+      font-weight: 600;
+    }
+
+    /* Vertical split line & round handle */
+    .cmp .line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--p);
+      z-index: 4;
+      width: 2px;
+      background: #FFFFFF;
+      transform: translateX(-1px);
+      cursor: ew-resize;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .cmp .knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 0;
+      background: #FFFFFF;
+      color: #1D1D1D;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate(-50%, -50%);
+      cursor: grab;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+    .cmp .knob:active {
+      cursor: grabbing;
+    }
+
+    /* Visually hidden range input for keyboard arrow support */
+    .cmp .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .compare .cap {
+      text-align: center;
+      font-size: 12.5px;
+      color: #555555;
+      margin: 16px auto 0;
+      max-width: 540px;
+    }
+
+    @media (max-width: 640px) {
+      .compare {
+        padding: 44px 14px 52px;
+      }
+      .cmp-spec {
+        width: calc(50% - 16px);
+        padding: 9px 10px;
+        bottom: 10px;
+      }
+      .cmp-spec-l { left: 10px; }
+      .cmp-spec-r { right: 10px; }
+      .cmp-spec li {
+        font-size: 10px;
+        line-height: 1.3;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- ========================================================================
+       1. CRISP WHITE EDITORIAL HEADER
+       ======================================================================== -->
+  <header class="sticky top-0 z-40 bg-white border-b border-[#EAEAEA]">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 h-[72px] grid grid-cols-3 items-center">
+      <!-- Left Navigation Links -->
+      <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-6 text-[13px] text-[#1D1D1D]">
+        <button type="button" data-nav-cat="Engineered Cargos" class="nav-link hover:text-rust transition-colors cursor-pointer">
+          Mens
+        </button>
+        <button type="button" data-nav-cat="Lightweight Cargos" class="nav-link hover:text-rust transition-colors cursor-pointer">
+          Women
+        </button>
+        <button type="button" data-nav-cat="Trousers" class="nav-link hover:text-rust transition-colors cursor-pointer">
+          Accessories
+        </button>
+        <a href="#our-story" class="hover:text-rust transition-colors">Our story</a>
+      </nav>
+
+      <!-- Mobile Menu Button (Left on Mobile/Tablet) -->
+      <div class="flex lg:hidden items-center">
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-label="Open menu"
+          class="p-2 rounded border border-ruleLine text-ink hover:bg-newsprintWarm"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Center Brand Crest & Stacked Wordmark -->
+      <div class="flex justify-center">
+        <a href="#top" class="inline-flex items-center gap-2.5 group" aria-label="Italian Colony Home">
+          <svg class="w-6 h-7 text-ink shrink-0" viewBox="0 0 28 34" fill="currentColor" aria-hidden="true">
+            <path d="M14 2L16.5 7.5L14 10L11.5 7.5L14 2Z" />
+            <path d="M12.5 11H15.5L17.5 29H10.5L12.5 11Z" />
+            <path d="M9 14L20 11.5L19.5 13.5L9.5 16L9 14Z" />
+            <rect x="8.5" y="30" width="11" height="2" rx="0.5" />
+          </svg>
+          <span class="font-crest text-base sm:text-lg leading-[1.05] tracking-[0.18em] uppercase text-ink font-semibold text-left">
+            ITALIAN<br />COLONY
+          </span>
+        </a>
+      </div>
+
+      <!-- Right Utility Icons: Search, Account, Bag with Rust Badge -->
+      <div class="flex items-center justify-end gap-2 sm:gap-4">
+        <button
+          id="open-order-btn"
+          type="button"
+          aria-label="Track order"
+          class="px-2 py-2 text-[13px] text-ink hover:text-rust transition-colors cursor-pointer"
+        >
+          Track Order
+        </button>
+        <button
+          id="toggle-search-btn"
+          type="button"
+          aria-label="Search garments"
+          class="p-2 rounded text-ink hover:text-rust transition-colors cursor-pointer"
+        >
+          <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+          </svg>
+        </button>
+
+        <button
+          id="open-account-btn"
+          type="button"
+          aria-label="Customer account"
+          class="p-2 rounded text-ink hover:text-rust transition-colors cursor-pointer"
+        >
+          <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="3.5" />
+            <path stroke-linecap="round" d="M5 19.5c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5" />
+          </svg>
+        </button>
+
+        <button
+          id="open-bag-btn"
+          type="button"
+          aria-label="Open shopping bag"
+          class="relative p-2 rounded text-ink hover:text-rust transition-colors cursor-pointer"
+        >
+          <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path d="M6 8h12l1 12H5L6 8z" />
+            <path stroke-linecap="round" d="M9 8V6a3 3 0 016 0v2" />
+          </svg>
+          <span
+            id="header-bag-count"
+            class="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rust text-newsprint text-[10px] font-semibold flex items-center justify-center"
+          >
+            1
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Expandable Search Bar -->
+    <div id="header-search-bar" class="hidden border-t border-ruleLine bg-newsprintWarm px-4 sm:px-6 lg:px-10 py-3">
+      <div class="max-w-4xl mx-auto flex items-center gap-3">
+        <input
+          id="header-search-input"
+          type="text"
+          placeholder="Search available cargos, olive ripstop, lightweight trousers, waist size..."
+          class="flex-1 px-3.5 py-2 rounded bg-newsprint border border-ruleLine text-sm text-ink placeholder:text-inkMuted focus:outline-none focus:border-ink"
+        />
+        <button
+          id="clear-search-btn"
+          type="button"
+          class="px-3 py-2 text-xs uppercase tracking-wider text-inkMuted hover:text-ink cursor-pointer"
+        >
+          Clear
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-ruleLine bg-newsprint px-4 py-3 space-y-1">
+      <button type="button" data-nav-cat="Engineered Cargos" class="mobile-nav-btn block w-full text-left py-2.5 text-sm border-b border-ruleLine/60">
+        Mens
+      </button>
+      <button type="button" data-nav-cat="Lightweight Cargos" class="mobile-nav-btn block w-full text-left py-2.5 text-sm border-b border-ruleLine/60">
+        Women
+      </button>
+      <button type="button" data-nav-cat="Trousers" class="mobile-nav-btn block w-full text-left py-2.5 text-sm border-b border-ruleLine/60">
+        Accessories
+      </button>
+      <a href="#our-story" class="mobile-nav-btn block py-2.5 text-sm">Our story</a>
+    </div>
+  </header>
+
+  <main id="top" class="flex-1">
+    <!-- ======================================================================
+         2. FULL-WIDTH MOUNTAIN RIDER & CARGO HERO BANNER
+         ====================================================================== -->
+    <section class="relative border-b border-ruleLine overflow-hidden bg-white" aria-label="Engineered Cargos">
+      <!-- Right-Weighted Mountain Rider Composition with Open Sky on Left -->
+      <div class="hero-section">
+        <img
+          src="/assets/hero-banner.webp"
+          alt="Bearded rider in black t-shirt, olive cargo pants, and brown boots standing beside an adventure motorcycle on a misty mountain road"
+          class="hero-banner-img"
+        />
+
+        <!-- Subtle Left-Only Gradient behind text -->
+        <div class="hero-newsprint-wash"></div>
+
+        <!-- Left-Aligned, Vertically Centered Content Block -->
+        <div class="relative z-[2] max-w-[1400px] w-full mx-auto px-6 sm:px-10 lg:px-16">
+          <div class="max-w-[440px]">
+            <h1 class="hero-text-halo font-crest text-[clamp(44px,4.5vw,64px)] leading-[1.05] font-medium text-[#1D1D1D] tracking-[-0.015em] mb-4">
+              Tailored with<br />precision.
+            </h1>
+
+            <div>
+              <a
+                href="#catalog"
+                class="inline-flex items-center justify-center px-[26px] py-[13px] rounded-[2px] bg-[#B84A1A] hover:bg-[#9A3B12] text-white text-[13px] font-medium tracking-[0.02em] transition-colors"
+              >
+                Shop Now
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Column Trust & Dispatch Bar -->
+      <div class="border-t border-[#E5E5E5] bg-white">
+        <div class="max-w-[1400px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E5E5E5]">
+          <!-- Item 1 -->
+          <div class="px-6 py-4 sm:py-5 flex items-center justify-start lg:justify-center gap-3.5">
+            <svg class="w-6 h-6 text-rust shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <circle cx="9" cy="8" r="3" />
+              <circle cx="16.5" cy="9" r="2.5" />
+              <path stroke-linecap="round" d="M3.5 18.5c1-2.8 3.2-4 5.5-4s4.5 1.2 5.5 4" />
+              <path stroke-linecap="round" d="M14.5 18.5c.7-2 2.1-3 3.8-3 1.2 0 2.3.5 3.2 1.8" />
+            </svg>
+            <div>
+              <p class="text-[15px] font-medium text-ink leading-tight">2 lakh+</p>
+              <p class="text-xs text-inkMuted mt-0.5">customers so far</p>
+            </div>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="px-6 py-4 sm:py-5 flex items-center justify-start lg:justify-center gap-3.5">
+            <svg class="w-6 h-6 text-rust shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path stroke-linejoin="round" d="M12 3.5l2.6 5.3 5.9.8-4.2 4.1 1 5.8L12 16.8l-5.3 2.7 1-5.8-4.2-4.1 5.9-.8L12 3.5z" />
+            </svg>
+            <div>
+              <p class="text-[15px] font-medium text-ink leading-tight">4.5</p>
+              <p class="text-xs text-inkMuted mt-0.5">from 2991 reviews</p>
+            </div>
+          </div>
+
+          <!-- Item 3 -->
+          <div class="px-6 py-4 sm:py-5 flex items-center justify-start lg:justify-center gap-3.5">
+            <svg class="w-6 h-6 text-rust shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 108-8c-2.5 0-4.8 1.1-6.3 3L4 9" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5" />
+            </svg>
+            <div>
+              <p class="text-[15px] font-medium text-ink leading-tight">7 days</p>
+              <p class="text-xs text-inkMuted mt-0.5">return or exchange</p>
+            </div>
+          </div>
+
+          <!-- Item 4 -->
+          <div class="px-6 py-4 sm:py-5 flex items-center justify-start lg:justify-center gap-3.5">
+            <svg class="w-6 h-6 text-rust shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path stroke-linejoin="round" d="M2 7h11v9H2V7zm11 3h4l3 3v3h-7v-6z" />
+              <circle cx="6.5" cy="17.5" r="1.8" />
+              <circle cx="17" cy="17.5" r="1.8" />
+            </svg>
+            <div>
+              <p class="text-[15px] font-medium text-ink leading-tight">24 hours</p>
+              <p class="text-xs text-inkMuted mt-0.5">weekday dispatch</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. AVAILABLE CLOTHES CATALOG (BROADSHEET LOOKBOOK GRID)
+         ====================================================================== -->
+    <section id="catalog" class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
+      <!-- Broadsheet Section Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-ruleLine">
+        <div>
+          <h2 class="font-serif text-3xl sm:text-4xl font-normal text-ink mt-1">
+            Available Cargos &amp; Utility Trousers
+          </h2>
+          <p id="results-summary" class="text-xs text-inkMuted mt-1">
+            Showing available in-stock garments ready for 24-hour dispatch
+          </p>
+        </div>
+
+        <!-- Availability Switch: In Stock Only vs Show All -->
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded border border-ruleLine bg-newsprintWarm/80 cursor-pointer select-none">
+            <input
+              id="in-stock-only-toggle"
+              type="checkbox"
+              checked
+              class="w-4 h-4 accent-[#B54A1C] rounded cursor-pointer"
+            />
+            <span class="text-xs font-medium text-ink">In Stock Only</span>
+          </label>
+
+          <button
+            id="show-all-inventory-btn"
+            type="button"
+            class="text-xs underline underline-offset-4 text-inkMuted hover:text-ink cursor-pointer"
+          >
+            Show All (incl. Sold Out)
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Tabs, Waist Filter & Sort Controls -->
+      <div class="py-5 border-b border-ruleLine flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Category Filter Tabs -->
+        <div id="category-tabs" class="flex flex-wrap items-center gap-2">
+          <button type="button" data-category="All" class="cat-tab active px-3.5 py-2 rounded bg-ink text-newsprint text-xs font-medium cursor-pointer">
+            All Available
+          </button>
+          <button type="button" data-category="Engineered Cargos" class="cat-tab px-3.5 py-2 rounded border border-ruleLine text-ink text-xs hover:border-ink cursor-pointer">
+            Mens
+          </button>
+          <button type="button" data-category="Lightweight Cargos" class="cat-tab px-3.5 py-2 rounded border border-ruleLine text-ink text-xs hover:border-ink cursor-pointer">
+            Women
+          </button>
+          <button type="button" data-category="Trousers" class="cat-tab px-3.5 py-2 rounded border border-ruleLine text-ink text-xs hover:border-ink cursor-pointer">
+            Accessories
+          </button>
+        </div>
+
+        <!-- Waist Size Filter + Search + Sort -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-1.5">
+            <label for="waist-filter" class="text-xs text-inkMuted">Waist:</label>
+            <select
+              id="waist-filter"
+              class="px-2.5 py-2 rounded bg-newsprint border border-ruleLine text-xs text-ink focus:outline-none focus:border-ink cursor-pointer"
+            >
+              <option value="All">All Sizes</option>
+              <option value="28">28"</option>
+              <option value="30">30"</option>
+              <option value="32">32"</option>
+              <option value="34">34"</option>
+              <option value="36">36"</option>
+            </select>
+          </div>
+
+          <input
+            id="catalog-search-input"
+            type="text"
+            placeholder="Filter color or fabric..."
+            aria-label="Filter garments"
+            class="w-44 sm:w-52 px-3 py-2 rounded bg-newsprint border border-ruleLine text-xs text-ink placeholder:text-inkMuted focus:outline-none focus:border-ink"
+          />
+
+          <select
+            id="sort-select"
+            aria-label="Sort garments"
+            class="px-3 py-2 rounded bg-newsprint border border-ruleLine text-xs text-ink focus:outline-none focus:border-ink cursor-pointer"
+          >
+            <option value="featured">Sort: Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Garment Grid -->
+      <div
+        id="products-grid"
+        class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-9"
+      >
+        <!-- Rendered dynamically via JS -->
+      </div>
+
+      <!-- Empty Filter State -->
+      <div id="empty-state" class="hidden mt-8 py-14 px-6 text-center border border-ruleLine rounded bg-newsprintWarm/50 space-y-3">
+        <p class="font-serif text-2xl text-ink">No garments match your current filter</p>
+        <p class="text-xs text-inkMuted">Reset your waist size or search query to view all ready-to-dispatch pieces.</p>
+        <button
+          id="reset-filters-btn"
+          type="button"
+          class="px-4 py-2 rounded bg-rust text-newsprint text-xs font-medium cursor-pointer"
+        >
+          Reset All Filters
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SHIRT COMPARISON — BEFORE / AFTER DRAG SLIDER
+         ====================================================================== -->
+    <section class="compare" aria-label="Shirt Quality Comparison">
+      <h2>Other shirts.<br>And ours.</h2>
+
+      <div class="cmp" id="cmp">
+        <!-- Base Layer (Image A: Other shirts) -->
+        <img class="cmp-a" src="/assets/compare-other-shirt.jpg" alt="Model in an ordinary shirt" />
+
+        <!-- Top Revealed Layer (Image B: Our shirt) -->
+        <img class="cmp-b" src="/assets/compare-our-shirt.jpg" alt="Same model in our shirt" />
+
+        <!-- Top Corner Tags -->
+        <span class="tag tl">Other shirts</span>
+        <span class="tag tr">Our shirt</span>
+
+        <!-- Bottom-Left Spec Box (Other shirts) -->
+        <div class="cmp-spec cmp-spec-l" id="spec-left">
+          <ul>
+            <li><strong>Fabric:</strong> Wrinkles easily</li>
+            <li><strong>Collar:</strong> Soft, loses shape</li>
+            <li><strong>Stitching:</strong> Loose seams</li>
+            <li><strong>Fit:</strong> Boxy</li>
+          </ul>
+        </div>
+
+        <!-- Bottom-Right Spec Box (Our shirt) -->
+        <div class="cmp-spec cmp-spec-r" id="spec-right">
+          <ul>
+            <li><strong>Fabric:</strong> Wrinkle-resistant cotton</li>
+            <li><strong>Collar:</strong> Structured button-down</li>
+            <li><strong>Stitching:</strong> Clean double stitching</li>
+            <li><strong>Fit:</strong> Tailored</li>
+          </ul>
+        </div>
+
+        <!-- Split Line & Drag Handle -->
+        <div class="line" id="line">
+          <button type="button" class="knob" aria-label="Drag to compare">‹ ›</button>
+        </div>
+
+        <!-- Keyboard-Accessible Range Sync -->
+        <input
+          class="sr"
+          id="rng"
+          type="range"
+          min="0"
+          max="100"
+          value="50"
+          aria-label="Comparison position"
+        />
+      </div>
+
+      <p class="cap">Same model, same pose. Only the shirt changes. Drag to see the difference.</p>
+    </section>
+
+    <!-- ======================================================================
+         4. OUR STORY — VINTAGE ARCHIVAL EDITORIAL NOTE
+         ====================================================================== -->
+    <section id="our-story" class="border-t border-ruleLine bg-newsprint">
+      <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="text-[11px] uppercase tracking-[0.2em] text-rust font-semibold">OUR STORY &bull; EST. ARCHIVE</span>
+            <h2 class="font-serif text-3xl sm:text-4xl text-ink leading-tight">
+              Formal Enough to Respect- Tough Enough to Ignore.
+            </h2>
+            <p class="text-sm text-inkMuted leading-relaxed">
+              Italian Colony began with a simple frustration: technical outdoor pants looked out of place in a meeting, while tailored trousers couldn’t survive a weekend ride. By combining structured trouser waistbands with rugged ripstop and twill weaves, we craft one dependable pair of pants you can reach for every morning.
+            </p>
+            <div class="pt-2 flex flex-wrap gap-6 text-xs text-ink">
+              <div>
+                <span class="font-semibold block">Small-Batch Dyed</span>
+                <span class="text-inkMuted">Enzyme-washed for zero shrinkage</span>
+              </div>
+              <div>
+                <span class="font-semibold block">YKK Brass Hardware</span>
+                <span class="text-inkMuted">Reinforced bar-tack stress points</span>
+              </div>
+              <div>
+                <span class="font-semibold block">Easy 7-Day Exchange</span>
+                <span class="text-inkMuted">Free doorstep size swap</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div class="p-6 sm:p-8 rounded border border-ruleLine bg-newsprintWarm space-y-3">
+              <p class="font-serif italic text-xl sm:text-2xl text-ink leading-snug">
+                “The only pair of trousers I pack for a five-day work trip that ends with a Sunday morning ride.”
+              </p>
+              <p class="text-xs uppercase tracking-wider text-inkMuted">
+                &mdash; Verified Rider Review &bull; Ladakh &amp; Mumbai
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       5. NEWSPAPER COLOPHON FOOTER
+       ======================================================================== -->
+  <footer class="border-t border-ruleLine bg-newsprintWarm">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-10">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-ruleLine text-xs">
+        <div class="space-y-2">
+          <span class="font-crest text-lg tracking-[0.18em] uppercase font-semibold text-ink block">
+            ITALIAN COLONY
+          </span>
+          <p class="text-inkMuted leading-relaxed">
+            Engineered cargos &amp; everyday utility trousers built for rides, treks, flights, and long workdays.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="uppercase tracking-wider font-semibold text-ink mb-2">Collections</h4>
+          <ul class="space-y-1.5 text-inkMuted">
+            <li><button type="button" data-nav-cat="Engineered Cargos" class="hover:text-ink cursor-pointer">Mens (280 GSM)</button></li>
+            <li><button type="button" data-nav-cat="Lightweight Cargos" class="hover:text-ink cursor-pointer">Women (210 GSM)</button></li>
+            <li><button type="button" data-nav-cat="Trousers" class="hover:text-ink cursor-pointer">Accessories</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="uppercase tracking-wider font-semibold text-ink mb-2">Dispatch &amp; Support</h4>
+          <ul class="space-y-1.5 text-inkMuted">
+            <li>24-hour weekday dispatch</li>
+            <li>7-day hassle-free return or exchange</li>
+            <li>Free shipping on orders above ₹1,999</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="uppercase tracking-wider font-semibold text-ink mb-2">Customer Desk</h4>
+          <p class="text-inkMuted">+91 6202477456</p>
+          <p class="text-inkMuted mt-1">Mon – Sat: 10:00 AM – 7:00 PM IST</p>
+          <a href="#top" class="inline-block mt-3 underline underline-offset-4 text-rust font-medium">
+            Back to top &uarr;
+          </a>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-inkMuted">
+        <p>&copy; <span id="footer-year">2026</span> Italian Colony. All rights reserved.</p>
+        <p>Printed in Newsprint Edition &bull; Ready-to-Ship Inventory</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       6. QUICK-VIEW GARMENT DETAIL MODAL
+       ======================================================================== -->
+  <div
+    id="product-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    class="overlay-backdrop fixed inset-0 z-50 bg-ink/55 flex items-center justify-center p-4 sm:p-6"
+  >
+    <div class="relative w-full max-w-3xl bg-newsprint rounded border border-ruleLine shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto">
+      <button
+        id="close-product-modal"
+        type="button"
+        aria-label="Close garment details"
+        class="absolute top-3.5 right-3.5 z-10 w-9 h-9 rounded bg-newsprint border border-ruleLine text-ink flex items-center justify-center text-lg hover:bg-ink hover:text-newsprint transition-colors cursor-pointer"
+      >
+        &times;
+      </button>
+
+      <div class="grid grid-cols-1 md:grid-cols-12">
+        <!-- Left Photo -->
+        <div class="md:col-span-6 bg-newsprintWarm aspect-[3/4] md:aspect-auto border-b md:border-b-0 md:border-r border-ruleLine">
+          <img
+            id="modal-img"
+            src=""
+            alt=""
+            onerror="this.src='https://placehold.co/800x1066/EAE3D2/1C1A17?text=ITALIAN+COLONY'"
+            class="w-full h-full object-cover"
+          />
+        </div>
+
+        <!-- Right Details -->
+        <div class="md:col-span-6 p-6 sm:p-7 flex flex-col justify-between space-y-5">
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between gap-2 pr-8">
+              <span id="modal-category" class="text-[11px] uppercase tracking-wider text-inkMuted">Mens</span>
+              <span id="modal-stock-badge" class="px-2.5 py-0.5 rounded text-[11px] font-medium">In Stock</span>
+            </div>
+
+            <div>
+              <h3 id="modal-title" class="font-serif text-2xl sm:text-3xl text-ink leading-tight">Garment Name</h3>
+              <p id="modal-price" class="text-lg font-semibold text-ink mt-1">₹2,899</p>
+            </div>
+
+            <div id="modal-specs" class="text-xs text-ink bg-newsprintWarm px-3 py-2 rounded border border-ruleLine font-medium">
+              8-Pocket Stretch Ripstop &bull; 280 GSM
+            </div>
+
+            <p id="modal-desc" class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+              Garment description.
+            </p>
+
+            <!-- Waist Size Selector -->
+            <div class="pt-1">
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="font-medium text-ink">Select Waist Size (Inches)</span>
+                <span class="text-inkMuted">32" Inseam (Alterable)</span>
+              </div>
+              <div id="modal-size-grid" class="grid grid-cols-5 gap-2">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Quantity -->
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-xs font-medium text-ink">Quantity</span>
+              <div class="inline-flex items-center border border-ruleLine rounded bg-newsprint">
+                <button id="modal-qty-dec" type="button" class="px-3 py-1.5 text-sm hover:bg-newsprintWarm cursor-pointer">&minus;</button>
+                <span id="modal-qty-val" class="px-3 py-1.5 text-xs font-mono">1</span>
+                <button id="modal-qty-inc" type="button" class="px-3 py-1.5 text-sm hover:bg-newsprintWarm cursor-pointer">+</button>
+              </div>
+            </div>
+          </div>
+
+          <button
+            id="modal-add-btn"
+            type="button"
+            class="w-full py-3.5 px-5 rounded bg-rust hover:bg-rustHover text-newsprint text-xs uppercase tracking-[0.15em] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Add to Bag
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       7. SLIDE-OVER SHOPPING BAG DRAWER
+       ======================================================================== -->
+  <div
+    id="bag-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="bag-title"
+    class="overlay-backdrop fixed inset-0 z-50 bg-ink/55 flex justify-end"
+  >
+    <div class="slide-drawer w-full max-w-md bg-newsprint h-full border-l border-ruleLine shadow-2xl flex flex-col justify-between">
+      <!-- Header -->
+      <div class="px-6 py-5 border-b border-ruleLine flex items-center justify-between bg-newsprintWarm/60">
+        <div>
+          <h3 id="bag-title" class="font-serif text-2xl text-ink">Your Bag</h3>
+          <p class="text-xs text-inkMuted">24-hour weekday dispatch &bull; 7-day exchange</p>
+        </div>
+        <button
+          id="close-bag-btn"
+          type="button"
+          class="px-3 py-1.5 rounded border border-ruleLine text-xs text-ink hover:bg-newsprintWarm cursor-pointer"
+        >
+          Close &times;
+        </button>
+      </div>
+
+      <!-- Free Shipping Progress -->
+      <div id="shipping-bar-wrap" class="px-6 py-2.5 bg-newsprintDeep/60 border-b border-ruleLine text-xs text-ink">
+        You have unlocked <span class="font-semibold text-rust">Free Express Shipping</span>!
+      </div>
+
+      <!-- Items List -->
+      <div id="bag-items-list" class="flex-1 overflow-y-auto px-6 py-3 divide-y divide-ruleLine">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Order Confirmation Banner -->
+      <div id="bag-confirmed-box" class="hidden m-6 p-4 rounded bg-emerald-50 border border-emerald-300 text-emerald-950 space-y-1.5">
+        <p class="font-serif text-xl font-medium">Dispatch Reserved</p>
+        <p class="text-xs leading-relaxed">
+          Thank you! Your order has been logged in our dispatch ledger and will ship within 24 hours.
+        </p>
+      </div>
+
+      <!-- Footer -->
+      <div class="p-6 border-t border-ruleLine bg-newsprintWarm space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs uppercase tracking-wider text-inkMuted">Subtotal</span>
+          <span id="bag-subtotal" class="font-serif text-2xl text-ink">₹2,899</span>
+        </div>
+        <button
+          id="bag-checkout-btn"
+          type="button"
+          class="w-full py-3.5 rounded bg-rust hover:bg-rustHover text-newsprint text-xs uppercase tracking-[0.15em] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Proceed to Dispatch
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       8. CUSTOMER ACCOUNT QUICK MODAL
+       ======================================================================== -->
+  <div
+    id="account-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="account-modal-title"
+    class="overlay-backdrop fixed inset-0 z-50 bg-ink/55 flex items-center justify-center p-4"
+  >
+    <div class="w-full max-w-md bg-newsprint rounded border border-ruleLine p-6 sm:p-7 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between border-b border-ruleLine pb-3">
+        <h3 id="account-modal-title" class="font-serif text-2xl text-ink">Rider &amp; Member Ledger</h3>
+        <button id="close-account-btn" type="button" class="text-lg text-inkMuted hover:text-ink cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-inkMuted leading-relaxed">
+        Sign in with your mobile number or email to track your 24-hour dispatch or request a 7-day size exchange.
+      </p>
+      <form id="account-form" class="space-y-3">
+        <input
+          type="text"
+          required
+          placeholder="Email or +91 Mobile Number"
+          class="w-full px-3.5 py-2.5 rounded bg-newsprintWarm/60 border border-ruleLine text-xs text-ink focus:outline-none focus:border-ink"
+        />
+        <button
+          type="submit"
+          class="w-full py-3 rounded bg-rust hover:bg-rustHover text-newsprint text-xs uppercase tracking-wider font-medium cursor-pointer"
+        >
+          Send One-Time Code
+        </button>
+      </form>
+      <p id="account-feedback" class="hidden text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 p-2.5 rounded">
+        Verification code sent. Check your messages to access past orders.
+      </p>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       9. CATALOG, FILTERING, QUICK-VIEW & SHOPPING BAG SCRIPT
+       ======================================================================== -->
+  <script>
+    const GARMENTS = [
+      {
+        id: "alpine-olive-engineered",
+        title: "Alpine Olive Engineered Cargo",
+        category: "Engineered Cargos",
+        color: "Olive Drab",
+        price: 2899,
+        specs: "8-Pocket Stretch Ripstop • 280 GSM",
+        status: "in_stock",
+        stockLabel: "IN STOCK",
+        sizes: { "28": true, "30": true, "32": true, "34": true, "36": true },
+        image: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=900&q=85",
+        description: "Our flagship riding and travel cargo in weathered olive drab. Built with articulated knees, gusseted crotch, and secure YKK zip thigh pockets."
+      },
+      {
+        id: "basalt-charcoal-engineered",
+        title: "Basalt Charcoal Engineered Cargo",
+        category: "Engineered Cargos",
+        color: "Charcoal Slate",
+        price: 2899,
+        specs: "8-Pocket Stretch Ripstop • 280 GSM",
+        status: "in_stock",
+        stockLabel: "IN STOCK",
+        sizes: { "28": true, "30": true, "32": true, "34": true, "36": false },
+        image: "https://images.unsplash.com/photo-1552902865-b72c031ac5ea?auto=format&fit=crop&w=900&q=85",
+        description: "Deep charcoal slate utility cargo engineered to pair effortlessly with a black tee on the highway or an oxford shirt at the office."
+      },
+      {
+        id: "sandstone-lightweight-cargo",
+        title: "Sandstone Lightweight Trail Cargo",
+        category: "Lightweight Cargos",
+        color: "Khaki Sand",
+        price: 2599,
+        specs: "6-Pocket Air-Weave Cotton • 210 GSM",
+        status: "in_stock",
+        stockLabel: "IN STOCK",
+        sizes: { "28": false, "30": true, "32": true, "34": true, "36": true },
+        image: "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=900&q=85",
+        description: "Warm desert sand lightweight cargo tailored for humid climates, airport transit, and warm-weather treks without sacrificing pocket utility."
+      },
+      {
+        id: "espresso-utility-trouser",
+        title: "Roast Espresso Tapered Trouser",
+        category: "Trousers",
+        color: "Espresso Brown",
+        price: 2499,
+        specs: "Brushed Cavalry Twill • 260 GSM",
+        status: "low_stock",
+        stockLabel: "LOW STOCK (3 LEFT)",
+        sizes: { "28": false, "30": true, "32": true, "34": false, "36": false },
+        image: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=900&q=85",
+        description: "Clean-front everyday utility trouser in rich roasted coffee twill with concealed zip coin pocket and stretch waistband."
+      },
+      {
+        id: "ladakh-khaki-engineered",
+        title: "Ladakh Khaki Expedition Cargo",
+        category: "Engineered Cargos",
+        color: "Field Khaki",
+        price: 3199,
+        specs: "Reinforced Cordura-Blend • 300 GSM",
+        status: "in_stock",
+        stockLabel: "IN STOCK",
+        sizes: { "28": true, "30": true, "32": true, "34": true, "36": true },
+        image: "https://images.unsplash.com/photo-1517438476312-10d79c077509?auto=format&fit=crop&w=900&q=85",
+        description: "Heavy-duty high-altitude cargo with double-layered seat panels, D-ring carabiner loop, and water-repellent finish."
+      },
+      {
+        id: "midnight-navy-lightweight",
+        title: "Dolomite Navy Lightweight Cargo",
+        category: "Lightweight Cargos",
+        color: "Midnight Navy",
+        price: 2699,
+        specs: "6-Pocket Enzyme Twill • 215 GSM",
+        status: "low_stock",
+        stockLabel: "LOW STOCK (2 LEFT)",
+        sizes: { "28": true, "30": false, "32": true, "34": false, "36": false },
+        image: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=900&q=85",
+        description: "Streamlined midnight navy cargo with flat-profile bellows pockets that sit flush against the leg for a tailored silhouette."
+      },
+      {
+        id: "limestone-everyday-trouser",
+        title: "Limestone Commuter Chino Trouser",
+        category: "Trousers",
+        color: "Warm Stone",
+        price: 2399,
+        specs: "4-Way Stretch Cotton • 245 GSM",
+        status: "in_stock",
+        stockLabel: "IN STOCK",
+        sizes: { "28": true, "30": true, "32": true, "34": true, "36": true },
+        image: "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?auto=format&fit=crop&w=900&q=85",
+        description: "Versatile warm stone commuter trouser featuring a hidden rear passport zip pocket and shirt-gripper inner waistband."
+      },
+      {
+        id: "obsidian-moto-cargo",
+        title: "Obsidian Black Moto Cargo",
+        category: "Engineered Cargos",
+        color: "Washed Black",
+        price: 3299,
+        specs: "8-Pocket Heavy Ripstop • 295 GSM",
+        status: "sold_out",
+        stockLabel: "SOLD OUT",
+        sizes: { "28": false, "30": false, "32": false, "34": false, "36": false },
+        image: "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=85",
+        description: "Garment-dyed washed black moto cargo with pleated knee articulation and ankle cinch tabs."
+      }
+    ];
+
+    const ALL_WAIST_SIZES = ["28", "30", "32", "34", "36"];
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // State
+      let selectedCategory = "All";
+      let selectedWaist = "All";
+      let inStockOnly = true;
+      let searchQuery = "";
+      let sortBy = "featured";
+      let cardChosenSize = {};
+      let activeModalItem = null;
+      let modalChosenSize = "32";
+      let modalQty = 1;
+
+      // Pre-populate bag with 1 item so the header badge matches the reference ("1")
+      let bag = [
+        {
+          id: "alpine-olive-engineered",
+          title: "Alpine Olive Engineered Cargo",
+          price: 2899,
+          size: "32",
+          qty: 1,
+          image: GARMENTS[0].image
+        }
+      ];
+
+      // DOM References
+      const productsGrid = document.getElementById("products-grid");
+      const emptyState = document.getElementById("empty-state");
+      const resultsSummary = document.getElementById("results-summary");
+      const inStockToggle = document.getElementById("in-stock-only-toggle");
+      const waistFilter = document.getElementById("waist-filter");
+      const catalogSearchInput = document.getElementById("catalog-search-input");
+      const headerSearchInput = document.getElementById("header-search-input");
+      const sortSelect = document.getElementById("sort-select");
+
+      function formatINR(num) {
+        return "₹" + num.toLocaleString("en-IN");
+      }
+
+      function getDefaultSize(item) {
+        const pref = ["32", "30", "34", "28", "36"];
+        return pref.find((sz) => item.sizes[sz]) || "32";
+      }
+
+      function getStockBadgeStyle(status) {
+        if (status === "in_stock") {
+          return "bg-[#E6EFE4] text-[#1E4620] border border-[#B7CEB2]";
+        }
+        if (status === "low_stock") {
+          return "bg-[#F7EAD9] text-[#8A3912] border border-[#DFC09C]";
+        }
+        return "bg-newsprintDeep text-inkMuted border border-ruleLine";
+      }
+
+      function getCategoryLabel(category) {
+        return {
+          "Engineered Cargos": "Mens",
+          "Lightweight Cargos": "Women",
+          Trousers: "Accessories"
+        }[category] || category;
+      }
+
+      // Render Catalog Grid
+      function renderCatalog() {
+        let list = GARMENTS.filter((item) => {
+          if (inStockOnly && item.status === "sold_out") return false;
+          if (selectedCategory !== "All" && item.category !== selectedCategory) return false;
+          if (selectedWaist !== "All" && !item.sizes[selectedWaist]) return false;
+          if (searchQuery.trim() !== "") {
+            const q = searchQuery.toLowerCase();
+            const hay = `${item.title} ${item.color} ${item.specs} ${item.category}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (sortBy === "price-asc") {
+          list = [...list].sort((a, b) => a.price - b.price);
+        } else if (sortBy === "price-desc") {
+          list = [...list].sort((a, b) => b.price - a.price);
+        }
+
+        const catLabel = selectedCategory === "All" ? "all categories" : getCategoryLabel(selectedCategory);
+        const waistLabel = selectedWaist === "All" ? "" : ` • Waist ${selectedWaist}"`;
+        resultsSummary.textContent = `Showing ${list.length} ${list.length === 1 ? "garment" : "garments"} in ${catLabel}${waistLabel}${inStockOnly ? " (In Stock Only)" : " (All Stock)"}`;
+
+        if (list.length === 0) {
+          productsGrid.innerHTML = "";
+          emptyState.classList.remove("hidden");
+          return;
+        }
+        emptyState.classList.add("hidden");
+
+        productsGrid.innerHTML = list
+          .map((item) => {
+            const isSoldOut = item.status === "sold_out";
+            const activeSz = cardChosenSize[item.id] || getDefaultSize(item);
+
+            const sizePills = ALL_WAIST_SIZES.map((sz) => {
+              const avail = item.sizes[sz];
+              const isSelected = activeSz === sz && avail;
+              if (!avail) {
+                return `<span class="px-2 py-1 rounded text-[11px] border border-ruleLine/70 text-inkMuted/45 line-through select-none">${sz}</span>`;
+              }
+              return `
+                <button
+                  type="button"
+                  data-card-size="${item.id}:${sz}"
+                  class="px-2 py-1 rounded text-[11px] border transition-colors cursor-pointer ${
+                    isSelected
+                      ? "bg-ink text-newsprint border-ink font-medium"
+                      : "bg-newsprint border-ruleLine text-ink hover:border-ink"
+                  }"
+                >
+                  ${sz}
+                </button>
+              `;
+            }).join("");
+
+            return `
+              <article class="garment-card flex flex-col justify-between bg-newsprint border border-ruleLine rounded overflow-hidden">
+                <div>
+                  <!-- 3:4 Editorial Photo -->
+                  <div
+                    data-open-item="${item.id}"
+                    class="relative aspect-[3/4] bg-newsprintWarm overflow-hidden cursor-pointer border-b border-ruleLine"
+                  >
+                    <img
+                      src="${item.image}"
+                      alt="${item.title}"
+                      loading="lazy"
+                      onerror="this.src='https://placehold.co/600x800/EAE3D2/1C1A17?text=ITALIAN+COLONY'"
+                      class="garment-img w-full h-full object-cover sepia-[.08] ${isSoldOut ? "opacity-60 grayscale-[35%]" : ""}"
+                    />
+                    <span class="absolute top-3 left-3 px-2.5 py-1 rounded text-[10px] tracking-wider font-semibold ${getStockBadgeStyle(item.status)}">
+                      ${item.stockLabel}
+                    </span>
+                  </div>
+
+                  <!-- Title, Price & Fabric Specs -->
+                  <div class="p-4 space-y-1.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <h3
+                        data-open-item="${item.id}"
+                        class="font-serif text-xl leading-snug text-ink hover:text-rust transition-colors cursor-pointer"
+                      >
+                        ${item.title}
+                      </h3>
+                      <span class="text-sm font-semibold text-ink shrink-0">${formatINR(item.price)}</span>
+                    </div>
+                    <p class="text-[11px] text-inkMuted">${item.specs}</p>
+                  </div>
+                </div>
+
+                <!-- Waist Size Selector & Instant Add Button -->
+                <div class="px-4 pb-4 pt-2.5 border-t border-ruleLine/70 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1" aria-label="Select waist size">
+                    ${sizePills}
+                  </div>
+
+                  ${
+                    isSoldOut
+                      ? `<button type="button" disabled class="px-2.5 py-1.5 rounded bg-newsprintDeep text-inkMuted text-[11px] font-medium cursor-not-allowed">Sold Out</button>`
+                      : `<button
+                          type="button"
+                          data-quick-add="${item.id}"
+                          class="px-3 py-1.5 rounded bg-rust hover:bg-rustHover text-newsprint text-[11px] font-medium transition-colors cursor-pointer shrink-0"
+                        >
+                          + Add
+                        </button>`
+                  }
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      // Sync Category Tab Styling
+      function syncCategoryTabs() {
+        document.querySelectorAll(".cat-tab").forEach((btn) => {
+          const isMatch = btn.getAttribute("data-category") === selectedCategory;
+          btn.classList.toggle("bg-ink", isMatch);
+          btn.classList.toggle("text-newsprint", isMatch);
+          btn.classList.toggle("font-medium", isMatch);
+          btn.classList.toggle("border", !isMatch);
+          btn.classList.toggle("border-ruleLine", !isMatch);
+          btn.classList.toggle("text-ink", !isMatch);
+        });
+      }
+
+      // Category Tab Clicks
+      document.querySelectorAll(".cat-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          selectedCategory = tab.getAttribute("data-category");
+          syncCategoryTabs();
+          renderCatalog();
+        });
+      });
+
+      // Header & Footer Category Navigation
+      document.querySelectorAll("[data-nav-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedCategory = btn.getAttribute("data-nav-cat");
+          syncCategoryTabs();
+          renderCatalog();
+          document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+          document.getElementById("mobile-menu").classList.add("hidden");
+        });
+      });
+
+      // Availability Toggle
+      inStockToggle.addEventListener("change", () => {
+        inStockOnly = inStockToggle.checked;
+        renderCatalog();
+      });
+
+      document.getElementById("show-all-inventory-btn").addEventListener("click", () => {
+        inStockOnly = false;
+        inStockToggle.checked = false;
+        renderCatalog();
+      });
+
+      // Waist Filter & Sort
+      waistFilter.addEventListener("change", (e) => {
+        selectedWaist = e.target.value;
+        renderCatalog();
+      });
+
+      sortSelect.addEventListener("change", (e) => {
+        sortBy = e.target.value;
+        renderCatalog();
+      });
+
+      // Unified Search Sync
+      function updateSearch(val) {
+        searchQuery = val;
+        catalogSearchInput.value = val;
+        headerSearchInput.value = val;
+        renderCatalog();
+      }
+
+      catalogSearchInput.addEventListener("input", (e) => updateSearch(e.target.value));
+      headerSearchInput.addEventListener("input", (e) => updateSearch(e.target.value));
+
+      document.getElementById("clear-search-btn").addEventListener("click", () => {
+        updateSearch("");
+      });
+
+      document.getElementById("reset-filters-btn").addEventListener("click", () => {
+        selectedCategory = "All";
+        selectedWaist = "All";
+        waistFilter.value = "All";
+        inStockOnly = true;
+        inStockToggle.checked = true;
+        updateSearch("");
+        syncCategoryTabs();
+        renderCatalog();
+      });
+
+      // Header Search Toggle & Mobile Menu
+      document.getElementById("toggle-search-btn").addEventListener("click", () => {
+        const bar = document.getElementById("header-search-bar");
+        bar.classList.toggle("hidden");
+        if (!bar.classList.contains("hidden")) headerSearchInput.focus();
+      });
+
+      document.getElementById("mobile-menu-btn").addEventListener("click", () => {
+        document.getElementById("mobile-menu").classList.toggle("hidden");
+      });
+
+      // Card Events Delegation
+      productsGrid.addEventListener("click", (e) => {
+        const sizeBtn = e.target.closest("[data-card-size]");
+        if (sizeBtn) {
+          const [id, sz] = sizeBtn.getAttribute("data-card-size").split(":");
+          cardChosenSize[id] = sz;
+          renderCatalog();
+          return;
+        }
+
+        const addBtn = e.target.closest("[data-quick-add]");
+        if (addBtn) {
+          const id = addBtn.getAttribute("data-quick-add");
+          const item = GARMENTS.find((g) => g.id === id);
+          if (item && item.status !== "sold_out") {
+            const sz = cardChosenSize[item.id] || getDefaultSize(item);
+            addToBag(item, sz, 1);
+          }
+          return;
+        }
+
+        const openEl = e.target.closest("[data-open-item]");
+        if (openEl) {
+          openProductModal(openEl.getAttribute("data-open-item"));
+        }
+      });
+
+      // ======================================================================
+      // QUICK-VIEW GARMENT MODAL
+      // ======================================================================
+      const productModal = document.getElementById("product-modal");
+      const modalSizeGrid = document.getElementById("modal-size-grid");
+      const modalQtyVal = document.getElementById("modal-qty-val");
+      const modalAddBtn = document.getElementById("modal-add-btn");
+
+      function renderModalSizes() {
+        if (!activeModalItem) return;
+        modalSizeGrid.innerHTML = ALL_WAIST_SIZES.map((sz) => {
+          const avail = activeModalItem.sizes[sz];
+          const isSel = modalChosenSize === sz && avail;
+          if (!avail) {
+            return `<button type="button" disabled class="py-2 rounded border border-ruleLine text-xs text-inkMuted/45 line-through cursor-not-allowed">${sz}"</button>`;
+          }
+          return `
+            <button
+              type="button"
+              data-modal-sz="${sz}"
+              class="py-2 rounded border text-xs font-medium transition-colors cursor-pointer ${
+                isSel ? "bg-ink text-newsprint border-ink" : "bg-newsprint border-ruleLine text-ink hover:border-ink"
+              }"
+            >
+              ${sz}"
+            </button>
+          `;
+        }).join("");
+      }
+
+      function openProductModal(id) {
+        const item = GARMENTS.find((g) => g.id === id);
+        if (!item) return;
+
+        activeModalItem = item;
+        modalQty = 1;
+        modalChosenSize = cardChosenSize[item.id] || getDefaultSize(item);
+        modalQtyVal.textContent = "1";
+
+        document.getElementById("modal-img").src = item.image;
+        document.getElementById("modal-img").alt = item.title;
+        document.getElementById("modal-category").textContent = `${getCategoryLabel(item.category)} • ${item.color}`;
+        document.getElementById("modal-title").textContent = item.title;
+        document.getElementById("modal-price").textContent = formatINR(item.price);
+        document.getElementById("modal-specs").textContent = item.specs;
+        document.getElementById("modal-desc").textContent = item.description;
+
+        const badge = document.getElementById("modal-stock-badge");
+        badge.textContent = item.stockLabel;
+        badge.className = `px-2.5 py-0.5 rounded text-[10px] font-semibold ${getStockBadgeStyle(item.status)}`;
+
+        const soldOut = item.status === "sold_out";
+        modalAddBtn.disabled = soldOut;
+        modalAddBtn.textContent = soldOut ? "Currently Sold Out" : "Add to Bag";
+
+        renderModalSizes();
+        productModal.classList.add("is-open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeProductModal() {
+        productModal.classList.remove("is-open");
+        document.body.style.overflow = "";
+      }
+
+      modalSizeGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-modal-sz]");
+        if (btn) {
+          modalChosenSize = btn.getAttribute("data-modal-sz");
+          renderModalSizes();
+        }
+      });
+
+      document.getElementById("modal-qty-dec").addEventListener("click", () => {
+        if (modalQty > 1) {
+          modalQty -= 1;
+          modalQtyVal.textContent = String(modalQty);
+        }
+      });
+
+      document.getElementById("modal-qty-inc").addEventListener("click", () => {
+        if (modalQty < 8) {
+          modalQty += 1;
+          modalQtyVal.textContent = String(modalQty);
+        }
+      });
+
+      modalAddBtn.addEventListener("click", () => {
+        if (!activeModalItem || activeModalItem.status === "sold_out") return;
+        addToBag(activeModalItem, modalChosenSize, modalQty);
+        closeProductModal();
+      });
+
+      document.getElementById("close-product-modal").addEventListener("click", closeProductModal);
+      productModal.addEventListener("click", (e) => {
+        if (e.target === productModal) closeProductModal();
+      });
+
+      // ======================================================================
+      // SHOPPING BAG DRAWER
+      // ======================================================================
+      const bagDrawer = document.getElementById("bag-drawer");
+      const bagItemsList = document.getElementById("bag-items-list");
+      const bagSubtotal = document.getElementById("bag-subtotal");
+      const headerBagCount = document.getElementById("header-bag-count");
+      const bagCheckoutBtn = document.getElementById("bag-checkout-btn");
+      const bagConfirmedBox = document.getElementById("bag-confirmed-box");
+      const shippingBarWrap = document.getElementById("shipping-bar-wrap");
+
+      function addToBag(item, size, qty) {
+        const existing = bag.find((entry) => entry.id === item.id && entry.size === size);
+        if (existing) {
+          existing.qty += qty;
+        } else {
+          bag.push({
+            id: item.id,
+            title: item.title,
+            price: item.price,
+            size,
+            qty,
+            image: item.image
+          });
+        }
+        bagConfirmedBox.classList.add("hidden");
+        renderBag();
+        openBagDrawer();
+      }
+
+      function renderBag() {
+        const totalUnits = bag.reduce((acc, i) => acc + i.qty, 0);
+        const subtotal = bag.reduce((acc, i) => acc + i.price * i.qty, 0);
+
+        headerBagCount.textContent = String(totalUnits);
+        bagSubtotal.textContent = formatINR(subtotal);
+        bagCheckoutBtn.disabled = bag.length === 0;
+
+        if (subtotal >= 1999) {
+          shippingBarWrap.innerHTML = `You have unlocked <span class="font-semibold text-rust">Free 24-Hour Express Shipping</span>.`;
+        } else if (subtotal > 0) {
+          shippingBarWrap.innerHTML = `Add <span class="font-semibold">${formatINR(1999 - subtotal)}</span> more for Free Express Shipping.`;
+        } else {
+          shippingBarWrap.innerHTML = `Complimentary express shipping on orders above ₹1,999.`;
+        }
+
+        if (bag.length === 0) {
+          bagItemsList.innerHTML = `
+            <div class="py-16 text-center space-y-2">
+              <p class="font-serif text-2xl text-inkMuted">Your bag is empty</p>
+              <p class="text-xs text-inkMuted">Select a waist size on any in-stock cargo or trouser to add it.</p>
+            </div>
+          `;
+          return;
+        }
+
+        bagItemsList.innerHTML = bag
+          .map(
+            (entry, idx) => `
+            <div class="py-4 flex items-center gap-3.5">
+              <img
+                src="${entry.image}"
+                alt="${entry.title}"
+                class="w-16 h-20 object-cover rounded border border-ruleLine bg-newsprintWarm shrink-0"
+              />
+              <div class="flex-1 min-w-0">
+                <h4 class="font-serif text-lg text-ink truncate">${entry.title}</h4>
+                <p class="text-xs text-inkMuted">Waist: ${entry.size}"</p>
+                <div class="mt-2 flex items-center gap-3">
+                  <div class="inline-flex items-center border border-ruleLine rounded text-xs bg-newsprint">
+                    <button type="button" data-bag-dec="${idx}" class="px-2 py-0.5 hover:bg-newsprintWarm cursor-pointer">&minus;</button>
+                    <span class="px-2 font-mono">${entry.qty}</span>
+                    <button type="button" data-bag-inc="${idx}" class="px-2 py-0.5 hover:bg-newsprintWarm cursor-pointer">+</button>
+                  </div>
+                  <button type="button" data-bag-rem="${idx}" class="text-xs underline text-inkMuted hover:text-ink cursor-pointer">
+                    Remove
+                  </button>
+                </div>
+              </div>
+              <span class="text-sm font-semibold text-ink">${formatINR(entry.price * entry.qty)}</span>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      function openBagDrawer() {
+        bagDrawer.classList.add("is-open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeBagDrawer() {
+        bagDrawer.classList.remove("is-open");
+        document.body.style.overflow = "";
+      }
+
+      bagItemsList.addEventListener("click", (e) => {
+        const dec = e.target.closest("[data-bag-dec]");
+        const inc = e.target.closest("[data-bag-inc]");
+        const rem = e.target.closest("[data-bag-rem]");
+
+        if (dec) {
+          const i = Number(dec.getAttribute("data-bag-dec"));
+          if (bag[i].qty > 1) bag[i].qty -= 1;
+          else bag.splice(i, 1);
+          renderBag();
+        } else if (inc) {
+          const i = Number(inc.getAttribute("data-bag-inc"));
+          bag[i].qty += 1;
+          renderBag();
+        } else if (rem) {
+          const i = Number(rem.getAttribute("data-bag-rem"));
+          bag.splice(i, 1);
+          renderBag();
+        }
+      });
+
+      bagCheckoutBtn.addEventListener("click", () => {
+        if (bag.length === 0) return;
+        bag = [];
+        renderBag();
+        bagConfirmedBox.classList.remove("hidden");
+      });
+
+      document.getElementById("open-bag-btn").addEventListener("click", openBagDrawer);
+      document.getElementById("open-order-btn").addEventListener("click", openBagDrawer);
+      document.getElementById("close-bag-btn").addEventListener("click", closeBagDrawer);
+      bagDrawer.addEventListener("click", (e) => {
+        if (e.target === bagDrawer) closeBagDrawer();
+      });
+
+      // ======================================================================
+      // ACCOUNT MODAL
+      // ======================================================================
+      const accountModal = document.getElementById("account-modal");
+      document.getElementById("open-account-btn").addEventListener("click", () => {
+        accountModal.classList.add("is-open");
+      });
+      document.getElementById("close-account-btn").addEventListener("click", () => {
+        accountModal.classList.remove("is-open");
+      });
+      accountModal.addEventListener("click", (e) => {
+        if (e.target === accountModal) accountModal.classList.remove("is-open");
+      });
+      document.getElementById("account-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        document.getElementById("account-feedback").classList.remove("hidden");
+      });
+
+      // Escape key closes modals
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeProductModal();
+          closeBagDrawer();
+          accountModal.classList.remove("is-open");
+        }
+      });
+
+      // ======================================================================
+      // SHIRT BEFORE / AFTER COMPARISON SLIDER
+      // ======================================================================
+      (() => {
+        const c = document.getElementById("cmp");
+        const r = document.getElementById("rng");
+        const specLeft = document.getElementById("spec-left");
+        const specRight = document.getElementById("spec-right");
+        if (!c || !r) return;
+
+        const set = (v) => {
+          v = Math.max(0, Math.min(100, v));
+          c.style.setProperty("--p", v + "%");
+          r.value = v;
+
+          // Fade out each spec box as the split line covers its side
+          if (specLeft) {
+            const leftOpacity = v >= 40 ? 1 : v <= 22 ? 0 : (v - 22) / 18;
+            specLeft.style.opacity = leftOpacity.toFixed(2);
+          }
+          if (specRight) {
+            const rightOpacity = v <= 60 ? 1 : v >= 78 ? 0 : (78 - v) / 18;
+            specRight.style.opacity = rightOpacity.toFixed(2);
+          }
+        };
+
+        const move = (e) => {
+          const b = c.getBoundingClientRect();
+          set(((e.clientX - b.left) / b.width) * 100);
+        };
+
+        c.addEventListener("pointerdown", (e) => {
+          c.setPointerCapture(e.pointerId);
+          move(e);
+          c.onpointermove = move;
+        });
+
+        const stopDrag = () => {
+          c.onpointermove = null;
+        };
+        c.addEventListener("pointerup", stopDrag);
+        c.addEventListener("pointercancel", stopDrag);
+
+        r.addEventListener("input", () => set(+r.value));
+
+        const knob = c.querySelector(".knob");
+        if (knob) {
+          knob.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowLeft") {
+              e.preventDefault();
+              set(+r.value - 3);
+            } else if (e.key === "ArrowRight") {
+              e.preventDefault();
+              set(+r.value + 3);
+            }
+          });
+        }
+
+        set(50);
+      })();
+
+      // Boot
+      document.getElementById("footer-year").textContent = new Date().getFullYear();
+      renderCatalog();
+      renderBag();
+    });
+  </script>
+</body>
+</html>

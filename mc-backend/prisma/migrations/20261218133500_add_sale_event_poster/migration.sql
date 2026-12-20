@@ -1,0 +1,2 @@
+ALTER TABLE "SaleEvent"
+ADD COLUMN "posterUrl" TEXT NOT NULL DEFAULT '';

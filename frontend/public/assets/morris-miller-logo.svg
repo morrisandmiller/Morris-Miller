@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 150">
+  <g fill="#1d1d1d" font-family="Cormorant Garamond, Georgia, serif" font-size="88" font-weight="500" letter-spacing="12">
+    <text x="18" y="108">MORRIS</text>
+    <text x="575" y="108">MILLER</text>
+  </g>
+  <g fill="none" stroke="#1d1d1d" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+    <path d="M455 110 500 40l22 36 22-28 48 62M470 110l31-42 17 24 13-17 35 35M519 59l7 10" />
+  </g>
+</svg>

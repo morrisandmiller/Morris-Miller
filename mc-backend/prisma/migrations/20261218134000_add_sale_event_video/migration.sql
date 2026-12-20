@@ -1,0 +1,2 @@
+ALTER TABLE "SaleEvent" ALTER COLUMN "posterUrl" DROP NOT NULL;
+ALTER TABLE "SaleEvent" ADD COLUMN "videoUrl" TEXT;

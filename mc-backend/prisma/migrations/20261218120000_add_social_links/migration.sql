@@ -1,0 +1,6 @@
+-- AlterTable
+ALTER TABLE "StoreSettings"
+ADD COLUMN IF NOT EXISTS "whatsappUrl" TEXT,
+ADD COLUMN IF NOT EXISTS "instagramUrl" TEXT,
+ADD COLUMN IF NOT EXISTS "facebookUrl" TEXT,
+ADD COLUMN IF NOT EXISTS "twitterUrl" TEXT;
