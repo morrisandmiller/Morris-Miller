@@ -9,14 +9,6 @@ export function ShoppingBagPage() {
   return (
     <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-14">
       <div className="md:hidden mb-8 text-center">
-        <button
-          type="button"
-          disabled={bag.length === 0}
-          onClick={() => navigate("/checkout")}
-          className="w-full min-h-12 bg-[#041E3A] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#0b2d50] disabled:cursor-not-allowed disabled:opacity-45"
-        >
-          Proceed to Payment
-        </button>
         <Link to="/" className="mt-3 inline-block text-xs text-ink underline underline-offset-4">
           Continue Shopping
         </Link>
@@ -63,6 +55,9 @@ export function ShoppingBagPage() {
               <span>Subtotal</span><span className="font-semibold">{formatINR(subtotal)}</span>
             </div>
             <p className="mt-2 text-xs text-inkMuted">Shipping and any applicable discounts are calculated at checkout.</p>
+            <button type="button" onClick={() => navigate("/checkout")} className="mt-5 min-h-12 w-full bg-[#041E3A] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#0b2d50] md:hidden">
+              Proceed to Payment
+            </button>
             <button type="button" onClick={() => navigate("/checkout")} className="mt-5 hidden min-h-12 w-full bg-[#041E3A] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#0b2d50] md:block">
               Proceed to Payment
             </button>
