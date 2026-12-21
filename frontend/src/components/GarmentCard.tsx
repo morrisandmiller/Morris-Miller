@@ -189,7 +189,12 @@ export function GarmentCard({ item, previewOnly = false }: GarmentCardProps) {
             type="button"
             data-quick-add={item.id}
             onClick={() => {
-              if (!previewOnly) addToBag(item, activeSz, 1);
+              if (previewOnly) return;
+              if (window.matchMedia("(max-width: 767px)").matches) {
+                openProductModal(item.id);
+                return;
+              }
+              addToBag(item, activeSz, 1);
             }}
             className="px-3 py-1.5 rounded bg-rust hover:bg-rustHover text-newsprint text-[11px] font-medium transition-colors cursor-pointer shrink-0"
           >

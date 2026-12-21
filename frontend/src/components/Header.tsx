@@ -434,7 +434,6 @@ export function Header() {
           window.scrollTo({ top: 0, behavior: "smooth" });
         }}
         user={user}
-        openBagDrawer={openBagDrawer}
       />
     </header>
     </>
@@ -445,17 +444,16 @@ function MobileBottomNavigation({
   theme,
   onToggleTheme,
   onToggleSearch,
-  user,
-  openBagDrawer
+  user
 }: {
   theme: "light" | "dark";
   onToggleTheme: () => void;
   onToggleSearch: () => void;
   user: ReturnType<typeof useAuth>["user"];
-  openBagDrawer: () => void;
 }) {
   const { totalUnits, favoriteIds } = useStore();
   const location = useLocation();
+  const navigate = useNavigate();
 
   return (
     <nav aria-label="Mobile navigation" className="mobile-bottom-navigation md:hidden">
@@ -509,7 +507,7 @@ function MobileBottomNavigation({
         </svg>
         <span>Account</span>
       </Link>
-      <button type="button" aria-label={`Shopping cart, ${totalUnits} items`} onClick={openBagDrawer} className="mobile-bottom-navigation__item">
+      <button type="button" aria-label={`Shopping cart, ${totalUnits} items`} onClick={() => navigate("/bag")} className="mobile-bottom-navigation__item">
         <span className="mobile-bottom-navigation__cart-icon">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
             <path strokeLinecap="round" strokeLinejoin="round" d="M3 4h2l2.2 11.2h11.4L21 8H6" />

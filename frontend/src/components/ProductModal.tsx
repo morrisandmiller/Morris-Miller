@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLiveStats } from "../context/LiveStatsContext";
 import { useSettings } from "../context/SettingsContext";
@@ -38,9 +39,15 @@ export function ProductModal() {
   const [revError, setRevError] = useState<string | null>(null);
   const [revSaving, setRevSaving] = useState(false);
   const [shareFeedback, setShareFeedback] = useState("");
+  const [mobileAddState, setMobileAddState] = useState<"idle" | "loading" | "added">("idle");
+  const [addedSheetOpen, setAddedSheetOpen] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+  const addTimer = useRef<number | null>(null);
+  const navigate = useNavigate();
   const {
     activeModalItem,
     isProductModalOpen,
+    totalUnits,
     modalChosenSize,
     setModalChosenSize,
     modalQty,
@@ -65,6 +72,7 @@ export function ProductModal() {
   const images = activeModalItem
     ? [activeModalItem.image, ...(activeModalItem.gallery || [])].filter(Boolean)
     : [];
+  const currentImageIndex = Math.max(0, images.indexOf(selectedImage));
   const filteredReviews =
     reviewRatingFilter === "all"
       ? reviews
@@ -83,6 +91,8 @@ export function ProductModal() {
   };
   useEffect(() => {
     setSelectedImage(activeModalItem?.image || "");
+    setMobileAddState("idle");
+    setAddedSheetOpen(false);
     setReviewFormOpen(false);
     setReviewRatingFilter("all");
     setRevError(null);
@@ -101,6 +111,35 @@ export function ProductModal() {
       active = false;
     };
   }, [activeModalItem?.id, activeModalItem?.image, isProductModalOpen]);
+
+  useEffect(() => () => {
+    if (addTimer.current !== null) window.clearTimeout(addTimer.current);
+  }, []);
+
+  const addFromMobile = () => {
+    if (!activeModalItem || soldOut || mobileAddState === "loading") return;
+    setMobileAddState("loading");
+    addTimer.current = window.setTimeout(() => {
+      addToBag(activeModalItem, modalChosenSize, modalQty, { openDrawer: false });
+      setMobileAddState("added");
+      setAddedSheetOpen(true);
+      addTimer.current = null;
+    }, 260);
+  };
+
+  const handleCloseProductModal = () => {
+    if (addTimer.current !== null) window.clearTimeout(addTimer.current);
+    addTimer.current = null;
+    setAddedSheetOpen(false);
+    setMobileAddState("idle");
+    closeProductModal();
+  };
+
+  const handleMobileCheckout = () => {
+    setAddedSheetOpen(false);
+    handleCloseProductModal();
+    navigate("/bag");
+  };
 
   useEffect(() => {
     if (user?.name && !revName) {
@@ -159,19 +198,19 @@ export function ProductModal() {
       aria-labelledby="modal-title"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
-          closeProductModal();
+          handleCloseProductModal();
         }
       }}
       className={`overlay-backdrop${
         isProductModalOpen ? " is-open" : ""
-      } fixed inset-0 z-50 bg-ink/55 flex items-center justify-center p-4 sm:p-6`}
+      } fixed inset-0 z-50 bg-ink/55 flex items-end justify-center p-0 md:items-center md:p-6`}
     >
-      <div className="relative w-full max-w-3xl bg-newsprint rounded border border-ruleLine shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto">
+      <div className="relative w-full max-w-3xl bg-newsprint rounded-t-xl md:rounded border border-ruleLine shadow-2xl overflow-hidden max-h-[94dvh] md:max-h-[92vh] overflow-y-auto pb-20 md:pb-0">
         <button
           id="close-product-modal"
           type="button"
           aria-label="Close garment details"
-          onClick={closeProductModal}
+          onClick={handleCloseProductModal}
           className="absolute top-3.5 right-3.5 z-10 w-9 h-9 rounded bg-newsprint border border-ruleLine text-ink flex items-center justify-center text-lg hover:bg-ink hover:text-newsprint transition-colors cursor-pointer"
         >
           &times;
@@ -179,7 +218,19 @@ export function ProductModal() {
 
         <div className="grid grid-cols-1 md:grid-cols-12">
           {/* Left Photo */}
-          <div className="md:col-span-6 bg-newsprintWarm aspect-[3/4] md:aspect-auto border-b md:border-b-0 md:border-r border-ruleLine">
+          <div
+            className="relative md:col-span-6 bg-newsprintWarm aspect-[4/5] md:aspect-auto md:border-b-0 md:border-r border-b border-ruleLine"
+            onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }}
+            onTouchEnd={(event) => {
+              if (touchStartX.current === null || images.length < 2) return;
+              const delta = event.changedTouches[0].clientX - touchStartX.current;
+              if (Math.abs(delta) > 45) {
+                const nextIndex = (currentImageIndex + (delta < 0 ? 1 : images.length - 1)) % images.length;
+                setSelectedImage(images[nextIndex]);
+              }
+              touchStartX.current = null;
+            }}
+          >
             <img
               id="modal-img"
               src={selectedImage || activeModalItem?.image}
@@ -191,6 +242,11 @@ export function ProductModal() {
               }}
               className="w-full h-full object-cover"
             />
+            {images.length > 0 && (
+              <span className="absolute bottom-3 left-3 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-medium tracking-wide text-[#041E3A] backdrop-blur-sm md:hidden">
+                {currentImageIndex + 1} | {images.length}
+              </span>
+            )}
             {images.length > 1 && <div className="flex gap-2 overflow-x-auto border-t border-ruleLine bg-newsprint p-2">{images.map((image, index) => <button key={`${image}-${index}`} type="button" onClick={() => setSelectedImage(image)} className={`h-16 w-12 shrink-0 overflow-hidden rounded border ${selectedImage === image ? "border-ink" : "border-ruleLine"}`} aria-label={`View product image ${index + 1}`}><img src={image} alt="" className="h-full w-full object-cover" /></button>)}</div>}
           </div>
 
@@ -278,13 +334,24 @@ export function ProductModal() {
                 {activeModalItem ? activeModalItem.description : "Garment description."}
               </p>
 
+              {activeModalItem && (
+                <div className="pt-1 md:hidden">
+                  <p className="mb-2 text-xs font-medium text-ink">Colour: <span className="font-normal text-inkMuted">{activeModalItem.color}</span></p>
+                  <div className="flex items-center gap-2">
+                    <span className="rounded border-2 border-[#041E3A] p-0.5" aria-label={`${activeModalItem.color} selected`}>
+                      <img src={activeModalItem.image} alt="" className="h-12 w-10 rounded-sm object-cover" />
+                    </span>
+                  </div>
+                </div>
+              )}
+
               {/* Waist Size Selector */}
               <div className="pt-1">
                 <div className="flex items-center justify-between text-xs mb-2">
                   <span className="font-medium text-ink">Select Size</span>
                   <span className="text-inkMuted">{activeModalItem?.category === "accessories" ? "Choose your fit" : "Waist in inches"}</span>
                 </div>
-                <div id="modal-size-grid" className="grid grid-cols-5 gap-2">
+                <div id="modal-size-grid" className="flex gap-2 overflow-x-auto pb-1 md:grid md:grid-cols-5 md:overflow-visible">
                   {activeModalItem &&
                     sizesAvail &&
                     activeModalItem.sizes.map((sz) => {
@@ -310,7 +377,7 @@ export function ProductModal() {
                           onClick={() => setModalChosenSize(sz)}
                           className={`py-2 rounded border text-xs font-medium transition-colors cursor-pointer ${
                             isSel
-                              ? "bg-ink text-newsprint border-ink"
+                              ? "bg-[#041E3A] text-white border-[#041E3A] md:bg-ink md:text-newsprint md:border-ink"
                               : "bg-newsprint border-ruleLine text-ink hover:border-ink"
                           }`}
                         >
@@ -346,6 +413,15 @@ export function ProductModal() {
                   </button>
                 </div>
               </div>
+
+              <button
+                type="button"
+                disabled={Boolean(soldOut) || mobileAddState === "loading"}
+                onClick={addFromMobile}
+                className="min-h-12 w-full rounded bg-[#041E3A] px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-white transition-colors hover:bg-[#0b2d50] disabled:cursor-not-allowed disabled:opacity-50 md:hidden"
+              >
+                {soldOut ? "Currently Sold Out" : mobileAddState === "loading" ? "Adding…" : mobileAddState === "added" ? "✓ Item Added" : "Add to Bag"}
+              </button>
             </div>
 
             <button
@@ -355,13 +431,24 @@ export function ProductModal() {
               onClick={() => {
                 if (!activeModalItem || soldOut) return;
                 addToBag(activeModalItem, modalChosenSize, modalQty);
-                closeProductModal();
+                handleCloseProductModal();
               }}
-              className="w-full py-3.5 px-5 rounded bg-rust hover:bg-rustHover text-newsprint text-xs uppercase tracking-[0.15em] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="hidden w-full py-3.5 px-5 rounded bg-rust hover:bg-rustHover text-newsprint text-xs uppercase tracking-[0.15em] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed md:block"
             >
               {soldOut ? "Currently Sold Out" : "Add to Bag"}
             </button>
           </div>
+        </div>
+
+        <div className="sticky bottom-0 z-20 border-t border-ruleLine bg-newsprint/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+          <button
+            type="button"
+            disabled={Boolean(soldOut) || mobileAddState === "loading"}
+            onClick={addFromMobile}
+            className="min-h-12 w-full rounded bg-[#041E3A] px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-white transition-all duration-200 hover:bg-[#0b2d50] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {soldOut ? "Currently Sold Out" : mobileAddState === "loading" ? "Adding…" : mobileAddState === "added" ? "✓ Item Added" : "Add to Bag"}
+          </button>
         </div>
 
         {/* Product Live Reviews */}
@@ -471,6 +558,40 @@ export function ProductModal() {
             </p>
           )}
         </div>
+      </div>
+
+      <div
+        role="presentation"
+        aria-hidden={!addedSheetOpen}
+        onClick={() => setAddedSheetOpen(false)}
+        className={`mobile-added-sheet-backdrop md:hidden${addedSheetOpen ? " is-open" : ""}`}
+      >
+        <section
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="added-sheet-title"
+          onClick={(event) => event.stopPropagation()}
+          className={`mobile-added-sheet${addedSheetOpen ? " is-open" : ""}`}
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#041E3A] text-lg text-white" aria-hidden="true">✓</span>
+            <h2 id="added-sheet-title" className="flex-1 font-serif text-xl text-[#041E3A]">Item Added to Bag</h2>
+            <button type="button" aria-label="Dismiss item added message" onClick={() => setAddedSheetOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-full text-2xl text-[#041E3A] hover:bg-slate-100">&times;</button>
+          </div>
+          {activeModalItem && (
+            <div className="mt-4 flex gap-3 border-y border-slate-200 py-4">
+              <img src={activeModalItem.image} alt={activeModalItem.title} className="h-20 w-16 shrink-0 rounded object-cover" />
+              <div className="min-w-0 self-center">
+                <p className="line-clamp-2 font-serif text-base text-[#041E3A]">{activeModalItem.title}</p>
+                <p className="mt-1 text-xs text-slate-600">Colour: {activeModalItem.color}, Size: {modalChosenSize}</p>
+                <p className="mt-1 text-xs text-slate-600">Qty: {modalQty}</p>
+              </div>
+            </div>
+          )}
+          <button type="button" onClick={handleMobileCheckout} className="mt-4 min-h-12 w-full rounded bg-[#041E3A] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#0b2d50]">
+            Checkout ({totalUnits})
+          </button>
+        </section>
       </div>
     </div>
   );

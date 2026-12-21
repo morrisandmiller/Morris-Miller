@@ -18,6 +18,7 @@ import { SignupPage } from "./pages/SignupPage";
 import { PolicyPage } from "./pages/PolicyPage";
 import { AccountPage } from "./pages/AccountPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
+import { ShoppingBagPage } from "./pages/ShoppingBagPage";
 import { OrderSuccessPage } from "./pages/OrderSuccessPage";
 import { MyOrdersPage } from "./pages/MyOrdersPage";
 import { CustomerOrderDetailPage } from "./pages/CustomerOrderDetailPage";
@@ -55,6 +56,7 @@ export function App() {
                     <Route path="/women" element={<CategoryPage />} />
                     <Route path="/accessories" element={<CategoryPage />} />
                     <Route path="/favorites" element={<FavoritesPage />} />
+                    <Route path="/bag" element={<ShoppingBagPage />} />
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/change-password" element={<ChangePasswordPage />} />
                     <Route path="/forgot-password" element={<ForgotPasswordPage />} />

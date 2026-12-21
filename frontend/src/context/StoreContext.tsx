@@ -56,7 +56,7 @@ interface StoreContextValue {
   subtotal: number;
   openBagDrawer: () => void;
   closeBagDrawer: () => void;
-  addToBag: (item: Product, size: ProductSize, qty: number) => void;
+  addToBag: (item: Product, size: ProductSize, qty: number, options?: { openDrawer?: boolean }) => void;
   decrementBagItem: (index: number) => void;
   incrementBagItem: (index: number) => void;
   removeBagItem: (index: number) => void;
@@ -216,7 +216,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addToBag = useCallback(
-    (item: Product, size: ProductSize, qty: number) => {
+    (item: Product, size: ProductSize, qty: number, options?: { openDrawer?: boolean }) => {
       if (getProductStatus(item, settings.lowStockThreshold) === "sold_out") return;
       setBag((prev) => {
         const idx = prev.findIndex((entry) => entry.id === item.id && entry.size === size);
@@ -237,7 +237,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           }
         ];
       });
-      setIsBagOpen(true);
+      if (options?.openDrawer !== false) setIsBagOpen(true);
     },
     [settings.lowStockThreshold]
   );
