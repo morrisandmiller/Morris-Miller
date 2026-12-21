@@ -3,6 +3,7 @@ import { DEFAULT_SITE_SETTINGS } from "../../lib/constants";
 
 const LOCAL_HERO_VIDEO_RE = /^\/uploads\/hero-[a-f0-9-]+\.(mp4|webm)$/i;
 const LOCAL_HERO_IMAGE_RE = /^\/uploads\/hero-[a-f0-9-]+\.(jpg|png|webp)$/i;
+const BUILTIN_HERO_IMAGE_RE = /^\/assets\/hero-[a-z0-9-]+\.(webp|jpg|jpeg|png)$/i;
 const HERO_VIDEO_PUBLIC_ID_RE =
   /^(?:(r2|s3):hero\/[a-f0-9-]+\.(mp4|webm)|local:hero-[a-f0-9-]+\.(mp4|webm))$/i;
 const HERO_IMAGE_PUBLIC_ID_RE =
@@ -45,9 +46,17 @@ export function isValidHeroVideoUrl(value: string): boolean {
   }
 }
 
-export function isValidHeroPosterUrl(value: string): boolean {
+export function isValidOptionalHeroVideoUrl(value: string): boolean {
   const trimmed = value.trim();
   if (!trimmed) return true;
+  return isValidHeroVideoUrl(trimmed);
+}
+
+export function isValidHeroImageUrl(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  if (trimmed === DEFAULT_SITE_SETTINGS.heroDesktopImageUrl) return true;
+  if (BUILTIN_HERO_IMAGE_RE.test(trimmed)) return true;
   if (LOCAL_HERO_IMAGE_RE.test(trimmed)) return true;
   try {
     const parsed = new URL(trimmed);
@@ -58,6 +67,9 @@ export function isValidHeroPosterUrl(value: string): boolean {
     return false;
   }
 }
+
+// Backwards-compatible alias
+export const isValidHeroPosterUrl = isValidHeroImageUrl;
 
 export function isValidHeroButtonLink(value: string): boolean {
   const trimmed = value.trim();
@@ -82,8 +94,56 @@ export function extractFilenameFromPublicId(publicId: string): string {
   return parts[parts.length - 1] || "";
 }
 
+const HeroMediaTypeSchema = z.enum(["video", "image"]);
+const HeroFocusSchema = z.enum(["left", "center", "right"]);
+
+const OptionalVideoUrlField = z
+  .string()
+  .trim()
+  .max(2000, "Video URL is too long.")
+  .refine(
+    isValidOptionalHeroVideoUrl,
+    "Video URL must be an https:// link ending in .mp4 or .webm."
+  )
+  .nullable()
+  .optional();
+
+const OptionalImageUrlField = z
+  .string()
+  .trim()
+  .max(2000, "Image URL is too long.")
+  .refine(
+    isValidHeroImageUrl,
+    "Image URL must be an https:// link or an uploaded image."
+  )
+  .nullable()
+  .optional();
+
+const OptionalVideoPublicIdField = z
+  .string()
+  .trim()
+  .max(300)
+  .refine(
+    (v) => HERO_VIDEO_PUBLIC_ID_RE.test(v),
+    "Invalid uploaded video identifier."
+  )
+  .nullable()
+  .optional();
+
+const OptionalImagePublicIdField = z
+  .string()
+  .trim()
+  .max(300)
+  .refine(
+    (v) => HERO_IMAGE_PUBLIC_ID_RE.test(v),
+    "Invalid uploaded image identifier."
+  )
+  .nullable()
+  .optional();
+
 export const UpdateSiteSettingsSchema = z
   .object({
+    // Legacy single-hero fields (still accepted for backwards compatibility)
     hero_video_url: z
       .string()
       .trim()
@@ -94,35 +154,37 @@ export const UpdateSiteSettingsSchema = z
         "Video URL must be an https:// link ending in .mp4 or .webm."
       )
       .optional(),
-    hero_video_public_id: z
-      .string()
-      .trim()
-      .max(300)
-      .refine(
-        (v) => HERO_VIDEO_PUBLIC_ID_RE.test(v),
-        "Invalid uploaded video identifier."
-      )
-      .nullable()
-      .optional(),
-    hero_video_poster_url: z
-      .string()
-      .trim()
-      .max(2000, "Poster URL is too long.")
-      .refine(
-        isValidHeroPosterUrl,
-        "Poster URL must be an https:// link or an uploaded image."
-      )
-      .nullable()
-      .optional(),
-    hero_video_poster_public_id: z
-      .string()
-      .trim()
-      .max(300)
-      .refine(
-        (v) => HERO_IMAGE_PUBLIC_ID_RE.test(v),
-        "Invalid uploaded poster identifier."
-      )
-      .nullable()
+    hero_video_public_id: OptionalVideoPublicIdField,
+    hero_video_poster_url: OptionalImageUrlField,
+    hero_video_poster_public_id: OptionalImagePublicIdField,
+
+    // Desktop / PC hero
+    hero_desktop_media_type: HeroMediaTypeSchema.optional(),
+    hero_desktop_video_url: OptionalVideoUrlField,
+    hero_desktop_video_public_id: OptionalVideoPublicIdField,
+    hero_desktop_image_url: OptionalImageUrlField,
+    hero_desktop_image_public_id: OptionalImagePublicIdField,
+    hero_desktop_poster_url: OptionalImageUrlField,
+    hero_desktop_poster_public_id: OptionalImagePublicIdField,
+    hero_desktop_focus: HeroFocusSchema.optional(),
+
+    // Mobile / Phone hero
+    hero_mobile_use_desktop: z.boolean().optional(),
+    hero_mobile_media_type: HeroMediaTypeSchema.optional(),
+    hero_mobile_video_url: OptionalVideoUrlField,
+    hero_mobile_video_public_id: OptionalVideoPublicIdField,
+    hero_mobile_image_url: OptionalImageUrlField,
+    hero_mobile_image_public_id: OptionalImagePublicIdField,
+    hero_mobile_poster_url: OptionalImageUrlField,
+    hero_mobile_poster_public_id: OptionalImagePublicIdField,
+    hero_mobile_focus: HeroFocusSchema.optional(),
+
+    // Overlay & copy
+    hero_overlay_strength: z
+      .number()
+      .int("Overlay strength must be a whole number.")
+      .min(0, "Overlay strength must be between 0% and 80%.")
+      .max(80, "Overlay strength must be between 0% and 80%.")
       .optional(),
     hero_headline: z
       .string()
@@ -151,6 +213,12 @@ export const UpdateSiteSettingsSchema = z
   })
   .strict();
 
+export const ResetSiteSettingsSchema = z
+  .object({
+    scope: z.enum(["all", "desktop", "mobile"]).default("all")
+  })
+  .optional();
+
 export const DeleteHeroUploadSchema = z.object({
   publicId: z
     .string()
@@ -164,3 +232,4 @@ export const DeleteHeroUploadSchema = z.object({
 });
 
 export type UpdateSiteSettingsInput = z.infer<typeof UpdateSiteSettingsSchema>;
+export type HeroResetScope = "all" | "desktop" | "mobile";

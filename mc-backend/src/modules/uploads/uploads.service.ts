@@ -23,6 +23,10 @@ const VIDEO_DATA_URL_RE =
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 export const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
+export const MAX_DESKTOP_VIDEO_BYTES = 25 * 1024 * 1024;
+export const MAX_MOBILE_VIDEO_BYTES = 15 * 1024 * 1024;
+export const MAX_DESKTOP_IMAGE_BYTES = 5 * 1024 * 1024;
+export const MAX_MOBILE_IMAGE_BYTES = 3 * 1024 * 1024;
 
 export const ALLOWED_IMAGE_MIMES = new Set([
   "image/jpeg",
@@ -166,23 +170,25 @@ export async function uploadRawMedia(
   buffer: Buffer,
   declaredMimeRaw: string | undefined,
   resourceType: "image" | "video",
-  prefix?: "hero" | "products" | "videos"
+  prefix?: "hero" | "products" | "videos",
+  options?: { maxBytes?: number; limitLabel?: string }
 ): Promise<UploadMediaResult> {
-  const maxBytes = resourceType === "video" ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
+  const defaultMaxBytes = resourceType === "video" ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
+  const maxBytes = options?.maxBytes ?? defaultMaxBytes;
+  const limitMb = Math.round(maxBytes / (1024 * 1024));
+  const label = options?.limitLabel ?? (resourceType === "video" ? "Video" : "Image");
   if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
     throw new HttpError(
       400,
       resourceType === "video"
-        ? "Video file is empty. Choose a valid MP4 or WebM file."
-        : "Image file is empty. Choose a valid JPG, PNG, or WebP file."
+        ? `${label} file is empty. Choose a valid MP4 or WebM file.`
+        : `${label} file is empty. Choose a valid JPG, PNG, or WebP file.`
     );
   }
   if (buffer.length > maxBytes) {
     throw new HttpError(
       400,
-      resourceType === "video"
-        ? "Video is too large. Maximum allowed size is 25 MB."
-        : "Image is too large. Maximum allowed size is 5 MB."
+      `${label} is too large. Maximum allowed size is ${limitMb} MB.`
     );
   }
 
@@ -358,8 +364,10 @@ export async function deleteUploadedMedia(
   if (
     !trimmed ||
     trimmed === DEFAULT_SITE_SETTINGS.heroVideoUrl ||
+    trimmed === DEFAULT_SITE_SETTINGS.heroDesktopImageUrl ||
     trimmed.startsWith("/assets/") ||
-    trimmed.includes("hero-loop.mp4")
+    trimmed.includes("hero-loop.mp4") ||
+    trimmed.includes("hero-desktop.webp")
   ) {
     return false;
   }

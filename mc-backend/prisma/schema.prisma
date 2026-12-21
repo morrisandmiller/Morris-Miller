@@ -284,16 +284,38 @@ model StoreSettings {
 }
 
 model SiteSettings {
-  id                      String   @id @default("default")
-  heroVideoUrl            String?  @map("hero_video_url")
-  heroVideoPosterUrl      String?  @map("hero_video_poster_url")
-  heroVideoPosterPublicId String?  @map("hero_video_poster_public_id")
-  heroVideoPublicId       String?  @map("hero_video_public_id")
-  heroHeadline            String   @default("Tailored with\nprecision.") @map("hero_headline")
-  heroButtonText          String   @default("Shop Now") @map("hero_button_text")
-  heroButtonLink          String   @default("/men") @map("hero_button_link")
-  updatedAt               DateTime @updatedAt @map("updated_at")
-  updatedBy               String?  @map("updated_by")
+  id                       String   @id @default("default")
+  // Legacy fallback fields (kept synced with desktop video/poster)
+  heroVideoUrl             String?  @map("hero_video_url")
+  heroVideoPosterUrl       String?  @map("hero_video_poster_url")
+  heroVideoPosterPublicId  String?  @map("hero_video_poster_public_id")
+  heroVideoPublicId        String?  @map("hero_video_public_id")
+  // Desktop / PC hero fields
+  heroDesktopMediaType     String   @default("video") @map("hero_desktop_media_type")
+  heroDesktopVideoUrl      String?  @map("hero_desktop_video_url")
+  heroDesktopVideoPublicId String?  @map("hero_desktop_video_public_id")
+  heroDesktopImageUrl      String?  @default("/assets/hero-desktop.webp") @map("hero_desktop_image_url")
+  heroDesktopImagePublicId String?  @map("hero_desktop_image_public_id")
+  heroDesktopPosterUrl     String?  @map("hero_desktop_poster_url")
+  heroDesktopPosterPublicId String? @map("hero_desktop_poster_public_id")
+  heroDesktopFocus         String   @default("right") @map("hero_desktop_focus")
+  // Mobile / Phone hero fields
+  heroMobileMediaType      String   @default("video") @map("hero_mobile_media_type")
+  heroMobileVideoUrl       String?  @map("hero_mobile_video_url")
+  heroMobileVideoPublicId  String?  @map("hero_mobile_video_public_id")
+  heroMobileImageUrl       String?  @map("hero_mobile_image_url")
+  heroMobileImagePublicId  String?  @map("hero_mobile_image_public_id")
+  heroMobilePosterUrl      String?  @map("hero_mobile_poster_url")
+  heroMobilePosterPublicId String?  @map("hero_mobile_poster_public_id")
+  heroMobileFocus          String   @default("center") @map("hero_mobile_focus")
+  heroMobileUseDesktop     Boolean  @default(true) @map("hero_mobile_use_desktop")
+  // Overlay, copy & metadata
+  heroOverlayStrength      Int      @default(55) @map("hero_overlay_strength")
+  heroHeadline             String   @default("Tailored with\nprecision.") @map("hero_headline")
+  heroButtonText           String   @default("Shop Now") @map("hero_button_text")
+  heroButtonLink           String   @default("/men") @map("hero_button_link")
+  updatedAt                DateTime @updatedAt @map("updated_at")
+  updatedBy                String?  @map("updated_by")
 
   @@map("site_settings")
 }

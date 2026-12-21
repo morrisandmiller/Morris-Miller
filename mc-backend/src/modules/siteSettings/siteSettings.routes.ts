@@ -3,9 +3,16 @@ import { HttpError } from "../../lib/errors";
 import { parseSchema } from "../../lib/validate";
 import { requireAuth } from "../../middleware/auth";
 import { requireAdmin } from "../../middleware/requireAdmin";
-import { uploadRawMedia } from "../uploads/uploads.service";
+import {
+  MAX_DESKTOP_IMAGE_BYTES,
+  MAX_DESKTOP_VIDEO_BYTES,
+  MAX_MOBILE_IMAGE_BYTES,
+  MAX_MOBILE_VIDEO_BYTES,
+  uploadRawMedia
+} from "../uploads/uploads.service";
 import {
   DeleteHeroUploadSchema,
+  ResetSiteSettingsSchema,
   UpdateSiteSettingsSchema
 } from "./siteSettings.schemas";
 import {
@@ -33,6 +40,16 @@ export async function uploadHeroMediaHandler(
     throw new HttpError(400, "resourceType must be 'video' or 'image'.");
   }
 
+  const targetParam = String(req.query.target || "desktop").toLowerCase();
+  if (targetParam !== "desktop" && targetParam !== "mobile") {
+    throw new HttpError(400, "target must be 'desktop' or 'mobile'.");
+  }
+
+  const slotParam = String(req.query.slot || resourceTypeParam).toLowerCase();
+  if (slotParam !== "video" && slotParam !== "image" && slotParam !== "poster") {
+    throw new HttpError(400, "slot must be 'video', 'image', or 'poster'.");
+  }
+
   const declaredMime =
     typeof req.headers["content-type"] === "string"
       ? req.headers["content-type"].split(";")[0].trim().toLowerCase()
@@ -58,8 +75,27 @@ export async function uploadHeroMediaHandler(
     throw new HttpError(400, "Only JPG, PNG, and WebP images are supported.");
   }
 
+  const maxBytes =
+    resourceTypeParam === "video"
+      ? targetParam === "mobile"
+        ? MAX_MOBILE_VIDEO_BYTES
+        : MAX_DESKTOP_VIDEO_BYTES
+      : targetParam === "mobile"
+        ? MAX_MOBILE_IMAGE_BYTES
+        : MAX_DESKTOP_IMAGE_BYTES;
+
+  const limitLabel =
+    slotParam === "poster"
+      ? `${targetParam === "mobile" ? "Mobile" : "Desktop"} poster`
+      : resourceTypeParam === "video"
+        ? `${targetParam === "mobile" ? "Mobile" : "Desktop"} video`
+        : `${targetParam === "mobile" ? "Mobile" : "Desktop"} image`;
+
   const buffer = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
-  const result = await uploadRawMedia(buffer, declaredMime, resourceTypeParam, "hero");
+  const result = await uploadRawMedia(buffer, declaredMime, resourceTypeParam, "hero", {
+    maxBytes,
+    limitLabel
+  });
   res.status(201).json(result);
 }
 
@@ -78,8 +114,9 @@ adminSiteSettingsRouter.patch("/", async (req, res) => {
 });
 
 adminSiteSettingsRouter.post("/reset", async (req, res) => {
+  const parsed = parseSchema(ResetSiteSettingsSchema, req.body ?? undefined);
   const actor = { id: req.user!.id, name: req.user!.name };
-  res.json(await resetSiteSettings(actor));
+  res.json(await resetSiteSettings(actor, parsed?.scope ?? "all"));
 });
 
 adminSiteSettingsRouter.delete("/upload", async (req, res) => {

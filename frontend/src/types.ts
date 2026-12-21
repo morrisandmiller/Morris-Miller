@@ -168,9 +168,29 @@ export interface Settings {
   twitterUrl?: string;
 }
 
+export type HeroMediaType = "video" | "image";
+export type HeroFocus = "left" | "center" | "right";
+export type HeroResetScope = "all" | "desktop" | "mobile";
+
 export interface SiteSettings {
+  // Legacy fallback fields
   hero_video_url: string;
   hero_video_poster_url: string | null;
+  // Desktop / PC
+  hero_desktop_media_type: HeroMediaType;
+  hero_desktop_video_url: string;
+  hero_desktop_image_url: string | null;
+  hero_desktop_poster_url: string | null;
+  hero_desktop_focus: HeroFocus;
+  // Mobile / Phone
+  hero_mobile_use_desktop: boolean;
+  hero_mobile_media_type: HeroMediaType;
+  hero_mobile_video_url: string | null;
+  hero_mobile_image_url: string | null;
+  hero_mobile_poster_url: string | null;
+  hero_mobile_focus: HeroFocus;
+  // Overlay, copy & timestamp
+  hero_overlay_strength: number;
   hero_headline: string;
   hero_button_text: string;
   hero_button_link: string;
@@ -180,9 +200,16 @@ export interface SiteSettings {
 export interface AdminSiteSettings extends SiteSettings {
   hero_video_public_id: string | null;
   hero_video_poster_public_id: string | null;
+  hero_desktop_video_public_id: string | null;
+  hero_desktop_image_public_id: string | null;
+  hero_desktop_poster_public_id: string | null;
+  hero_mobile_video_public_id: string | null;
+  hero_mobile_image_public_id: string | null;
+  hero_mobile_poster_public_id: string | null;
   updated_by: string | null;
   storage_mode: "r2" | "s3" | "local";
   default_video_url: string;
+  default_desktop_image_url: string;
 }
 
 export interface ActivityLog {

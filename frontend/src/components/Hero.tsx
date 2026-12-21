@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLiveStats } from "../context/LiveStatsContext";
 import {
+  buildHeroOverlayBackground,
   DEFAULT_SITE_SETTINGS,
   getSiteSettings,
   getSiteSettingsSync,
   isValidHeroButtonLink,
+  resolveHeroObjectPosition,
   SITE_SETTINGS_CHANGE_EVENT
 } from "../lib/db/siteSettings";
 import type { SiteSettings } from "../types";
@@ -21,19 +23,18 @@ function getNetworkConnection(): NetworkInformationLike | undefined {
   return (navigator as Navigator & { connection?: NetworkInformationLike }).connection;
 }
 
-function computeShouldPreferPoster(): {
-  preferPoster: boolean;
+function computeViewportAndPrefs(): {
+  isMobile: boolean;
+  reducedMotion: boolean;
   saveData: boolean;
 } {
   if (typeof window === "undefined") {
-    return { preferPoster: false, saveData: false };
+    return { isMobile: false, reducedMotion: false, saveData: false };
   }
-  const isMobile = window.matchMedia("(max-width: 767px)").matches;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const saveData = Boolean(getNetworkConnection()?.saveData);
   return {
-    preferPoster: isMobile || reducedMotion || saveData,
-    saveData
+    isMobile: window.matchMedia("(max-width: 767px)").matches,
+    reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    saveData: Boolean(getNetworkConnection()?.saveData)
   };
 }
 
@@ -42,31 +43,24 @@ export function Hero() {
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(() =>
     getSiteSettingsSync()
   );
-  const [videoFailed, setVideoFailed] = useState(false);
-  const [usingFallbackVideo, setUsingFallbackVideo] = useState(false);
-  const [mediaPrefs, setMediaPrefs] = useState(() => computeShouldPreferPoster());
+  const [prefs, setPrefs] = useState(() => computeViewportAndPrefs());
+  const [failedUrls, setFailedUrls] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
     let active = true;
-    const load = (force = false) => {
-      getSiteSettings({ force })
-        .then((next) => {
-          if (!active) return;
-          setSiteSettings(next);
-          setVideoFailed(false);
-          setUsingFallbackVideo(false);
-        })
-        .catch(() => {
-          // Keep current/default hero settings so the home page never shows a blank hero.
-        });
-    };
-
-    load(false);
+    getSiteSettings({ force: false })
+      .then((next) => {
+        if (!active) return;
+        setSiteSettings(next);
+        setFailedUrls(new Set());
+      })
+      .catch(() => {
+        // Keep current/default hero settings so the home page never shows a blank hero.
+      });
 
     const handleSettingsChange = () => {
       setSiteSettings(getSiteSettingsSync());
-      setVideoFailed(false);
-      setUsingFallbackVideo(false);
+      setFailedUrls(new Set());
     };
 
     window.addEventListener(SITE_SETTINGS_CHANGE_EVENT, handleSettingsChange);
@@ -82,45 +76,147 @@ export function Hero() {
     const motionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const connection = getNetworkConnection();
 
-    const update = () => setMediaPrefs(computeShouldPreferPoster());
+    const update = () => setPrefs(computeViewportAndPrefs());
     update();
 
     mobileMq.addEventListener?.("change", update);
     motionMq.addEventListener?.("change", update);
     connection?.addEventListener?.("change", update);
+    window.addEventListener("resize", update);
+    window.addEventListener("orientationchange", update);
 
     return () => {
       mobileMq.removeEventListener?.("change", update);
       motionMq.removeEventListener?.("change", update);
       connection?.removeEventListener?.("change", update);
+      window.removeEventListener("resize", update);
+      window.removeEventListener("orientationchange", update);
     };
   }, []);
 
+  const markFailed = (url: string) => {
+    setFailedUrls((prev) => {
+      if (prev.has(url)) return prev;
+      const next = new Set(prev);
+      next.add(url);
+      return next;
+    });
+  };
+
+  // Resolve ordered fallback chain: device-specific -> desktop -> legacy -> built-in default video
+  type Candidate =
+    | {
+        kind: "image";
+        src: string;
+        objectPosition: string;
+        width: number;
+        height: number;
+      }
+    | {
+        kind: "video";
+        src: string;
+        poster?: string;
+        objectPosition: string;
+      };
+
+  const candidates: Candidate[] = [];
+  const desktopPoster =
+    siteSettings.hero_desktop_poster_url || siteSettings.hero_video_poster_url || undefined;
+  const mobilePoster = siteSettings.hero_mobile_poster_url || undefined;
   const defaultVideoUrl = DEFAULT_SITE_SETTINGS.hero_video_url;
-  const activeVideoUrl = usingFallbackVideo
-    ? defaultVideoUrl
-    : siteSettings.hero_video_url || defaultVideoUrl;
-  const posterUrl = siteSettings.hero_video_poster_url || undefined;
+
+  const pushDesktopCandidates = (isReusingOnMobile: boolean) => {
+    const imgPos = resolveHeroObjectPosition(siteSettings.hero_desktop_focus, {
+      isMobile: isReusingOnMobile,
+      reusingDesktopImage: isReusingOnMobile
+    });
+    const vidPos = resolveHeroObjectPosition(siteSettings.hero_desktop_focus, {
+      isMobile: isReusingOnMobile,
+      reusingDesktopImage: false
+    });
+
+    if (siteSettings.hero_desktop_media_type === "image" && siteSettings.hero_desktop_image_url) {
+      candidates.push({
+        kind: "image",
+        src: siteSettings.hero_desktop_image_url,
+        objectPosition: imgPos,
+        width: 2172,
+        height: 724
+      });
+    }
+
+    const desktopVideo =
+      siteSettings.hero_desktop_video_url || siteSettings.hero_video_url || defaultVideoUrl;
+    candidates.push({
+      kind: "video",
+      src: desktopVideo,
+      poster: desktopPoster,
+      objectPosition: vidPos
+    });
+
+    if (desktopVideo !== defaultVideoUrl) {
+      candidates.push({
+        kind: "video",
+        src: defaultVideoUrl,
+        poster: desktopPoster,
+        objectPosition: "center center"
+      });
+    }
+  };
+
+  if (prefs.isMobile && !siteSettings.hero_mobile_use_desktop) {
+    const mobPos = resolveHeroObjectPosition(siteSettings.hero_mobile_focus, {
+      isMobile: true,
+      reusingDesktopImage: false
+    });
+
+    if (siteSettings.hero_mobile_media_type === "image" && siteSettings.hero_mobile_image_url) {
+      candidates.push({
+        kind: "image",
+        src: siteSettings.hero_mobile_image_url,
+        objectPosition: mobPos,
+        width: 1080,
+        height: 1920
+      });
+    } else if (
+      siteSettings.hero_mobile_media_type === "video" &&
+      siteSettings.hero_mobile_video_url
+    ) {
+      candidates.push({
+        kind: "video",
+        src: siteSettings.hero_mobile_video_url,
+        poster: mobilePoster || desktopPoster,
+        objectPosition: mobPos
+      });
+    }
+
+    // Fallback to desktop media, then built-in default video
+    pushDesktopCandidates(true);
+  } else {
+    pushDesktopCandidates(prefs.isMobile);
+  }
+
+  const activeMedia = candidates.find((c) => !failedUrls.has(c.src)) ?? null;
+  const preferStaticPoster =
+    prefs.isMobile && (prefs.reducedMotion || prefs.saveData);
+  const skipVideoOnSaveData =
+    prefs.isMobile && prefs.saveData && activeMedia?.kind === "video" && !activeMedia.poster;
+
+  const overlayBackground = buildHeroOverlayBackground(
+    siteSettings.hero_overlay_strength,
+    prefs.isMobile
+  );
+
   const headline = siteSettings.hero_headline || DEFAULT_SITE_SETTINGS.hero_headline;
   const headlineLines = headline.split("\n");
-  const buttonText = siteSettings.hero_button_text || DEFAULT_SITE_SETTINGS.hero_button_text;
-  const rawButtonLink = siteSettings.hero_button_link || DEFAULT_SITE_SETTINGS.hero_button_link;
+  const buttonText =
+    siteSettings.hero_button_text || DEFAULT_SITE_SETTINGS.hero_button_text;
+  const rawButtonLink =
+    siteSettings.hero_button_link || DEFAULT_SITE_SETTINGS.hero_button_link;
   const buttonLink = isValidHeroButtonLink(rawButtonLink)
     ? rawButtonLink
     : DEFAULT_SITE_SETTINGS.hero_button_link;
   const isExternalButton = /^https:\/\//i.test(buttonLink);
-
-  const handleVideoError = () => {
-    if (!usingFallbackVideo && activeVideoUrl !== defaultVideoUrl) {
-      setUsingFallbackVideo(true);
-      return;
-    }
-    setVideoFailed(true);
-  };
-
-  const showStaticPosterOnly =
-    Boolean(posterUrl) && (mediaPrefs.preferPoster || videoFailed);
-  const skipVideoOnSaveData = mediaPrefs.saveData && !posterUrl;
 
   return (
     <section
@@ -129,34 +225,56 @@ export function Hero() {
     >
       {/* Hero Composition (reserved height prevents layout shift while loading) */}
       <div className="hero-section min-h-[560px] h-[82svh] max-h-[720px] md:min-h-[640px] md:h-auto md:max-h-none items-end md:items-center pb-10 md:pb-0">
-        {showStaticPosterOnly ? (
+        {activeMedia?.kind === "image" ? (
           <img
+            key={`img-${activeMedia.src}`}
             className="hero-banner-img"
-            src={posterUrl}
+            src={activeMedia.src}
+            width={activeMedia.width}
+            height={activeMedia.height}
+            style={{ objectPosition: activeMedia.objectPosition }}
             alt=""
             aria-hidden="true"
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            onError={() => markFailed(activeMedia.src)}
+          />
+        ) : activeMedia?.kind === "video" && preferStaticPoster && activeMedia.poster ? (
+          <img
+            key={`poster-${activeMedia.poster}`}
+            className="hero-banner-img"
+            src={activeMedia.poster}
+            style={{ objectPosition: activeMedia.objectPosition }}
+            alt=""
+            aria-hidden="true"
+            loading="eager"
             decoding="async"
             fetchPriority="high"
           />
-        ) : !videoFailed && !skipVideoOnSaveData ? (
+        ) : activeMedia?.kind === "video" && !skipVideoOnSaveData ? (
           <video
-            key={`${activeVideoUrl}-${mediaPrefs.preferPoster ? "static" : "auto"}`}
+            key={`vid-${activeMedia.src}-${preferStaticPoster ? "static" : "auto"}`}
             className="hero-banner-img"
-            src={activeVideoUrl}
-            poster={posterUrl}
-            autoPlay={!mediaPrefs.preferPoster}
+            src={activeMedia.src}
+            poster={activeMedia.poster}
+            style={{ objectPosition: activeMedia.objectPosition }}
+            autoPlay={!preferStaticPoster && !prefs.reducedMotion}
             muted
-            loop={!mediaPrefs.preferPoster}
+            loop={!preferStaticPoster && !prefs.reducedMotion}
             playsInline
             preload="metadata"
             aria-hidden="true"
             tabIndex={-1}
-            onError={handleVideoError}
+            onError={() => markFailed(activeMedia.src)}
           />
         ) : null}
 
-        {/* Dark Scrim for High-Contrast White Typography */}
-        <div className="hero-newsprint-wash" />
+        {/* Dynamic dark readability overlay controlled by hero_overlay_strength */}
+        <div
+          className="hero-newsprint-wash"
+          style={{ background: overlayBackground }}
+        />
 
         {/* Left-Aligned Content Block */}
         <div className="relative z-[2] max-w-[1400px] w-full mx-auto px-6 md:px-10 lg:px-16">
