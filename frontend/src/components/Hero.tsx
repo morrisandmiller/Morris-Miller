@@ -1,44 +1,193 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLiveStats } from "../context/LiveStatsContext";
+import {
+  DEFAULT_SITE_SETTINGS,
+  getSiteSettings,
+  getSiteSettingsSync,
+  isValidHeroButtonLink,
+  SITE_SETTINGS_CHANGE_EVENT
+} from "../lib/db/siteSettings";
+import type { SiteSettings } from "../types";
+
+interface NetworkInformationLike {
+  saveData?: boolean;
+  addEventListener?: (type: string, listener: () => void) => void;
+  removeEventListener?: (type: string, listener: () => void) => void;
+}
+
+function getNetworkConnection(): NetworkInformationLike | undefined {
+  if (typeof navigator === "undefined") return undefined;
+  return (navigator as Navigator & { connection?: NetworkInformationLike }).connection;
+}
+
+function computeShouldPreferPoster(): {
+  preferPoster: boolean;
+  saveData: boolean;
+} {
+  if (typeof window === "undefined") {
+    return { preferPoster: false, saveData: false };
+  }
+  const isMobile = window.matchMedia("(max-width: 767px)").matches;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const saveData = Boolean(getNetworkConnection()?.saveData);
+  return {
+    preferPoster: isMobile || reducedMotion || saveData,
+    saveData
+  };
+}
 
 export function Hero() {
   const { stats, loading } = useLiveStats();
+  const [siteSettings, setSiteSettings] = useState<SiteSettings>(() =>
+    getSiteSettingsSync()
+  );
+  const [videoFailed, setVideoFailed] = useState(false);
+  const [usingFallbackVideo, setUsingFallbackVideo] = useState(false);
+  const [mediaPrefs, setMediaPrefs] = useState(() => computeShouldPreferPoster());
+
+  useEffect(() => {
+    let active = true;
+    const load = (force = false) => {
+      getSiteSettings({ force })
+        .then((next) => {
+          if (!active) return;
+          setSiteSettings(next);
+          setVideoFailed(false);
+          setUsingFallbackVideo(false);
+        })
+        .catch(() => {
+          // Keep current/default hero settings so the home page never shows a blank hero.
+        });
+    };
+
+    load(false);
+
+    const handleSettingsChange = () => {
+      setSiteSettings(getSiteSettingsSync());
+      setVideoFailed(false);
+      setUsingFallbackVideo(false);
+    };
+
+    window.addEventListener(SITE_SETTINGS_CHANGE_EVENT, handleSettingsChange);
+    return () => {
+      active = false;
+      window.removeEventListener(SITE_SETTINGS_CHANGE_EVENT, handleSettingsChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mobileMq = window.matchMedia("(max-width: 767px)");
+    const motionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const connection = getNetworkConnection();
+
+    const update = () => setMediaPrefs(computeShouldPreferPoster());
+    update();
+
+    mobileMq.addEventListener?.("change", update);
+    motionMq.addEventListener?.("change", update);
+    connection?.addEventListener?.("change", update);
+
+    return () => {
+      mobileMq.removeEventListener?.("change", update);
+      motionMq.removeEventListener?.("change", update);
+      connection?.removeEventListener?.("change", update);
+    };
+  }, []);
+
+  const defaultVideoUrl = DEFAULT_SITE_SETTINGS.hero_video_url;
+  const activeVideoUrl = usingFallbackVideo
+    ? defaultVideoUrl
+    : siteSettings.hero_video_url || defaultVideoUrl;
+  const posterUrl = siteSettings.hero_video_poster_url || undefined;
+  const headline = siteSettings.hero_headline || DEFAULT_SITE_SETTINGS.hero_headline;
+  const headlineLines = headline.split("\n");
+  const buttonText = siteSettings.hero_button_text || DEFAULT_SITE_SETTINGS.hero_button_text;
+  const rawButtonLink = siteSettings.hero_button_link || DEFAULT_SITE_SETTINGS.hero_button_link;
+  const buttonLink = isValidHeroButtonLink(rawButtonLink)
+    ? rawButtonLink
+    : DEFAULT_SITE_SETTINGS.hero_button_link;
+  const isExternalButton = /^https:\/\//i.test(buttonLink);
+
+  const handleVideoError = () => {
+    if (!usingFallbackVideo && activeVideoUrl !== defaultVideoUrl) {
+      setUsingFallbackVideo(true);
+      return;
+    }
+    setVideoFailed(true);
+  };
+
+  const showStaticPosterOnly =
+    Boolean(posterUrl) && (mediaPrefs.preferPoster || videoFailed);
+  const skipVideoOnSaveData = mediaPrefs.saveData && !posterUrl;
 
   return (
-    <section className="relative border-b border-ruleLine overflow-hidden bg-white" aria-label="Engineered Cargos">
-      {/* Hero Composition */}
-      <div
-        className="hero-section min-h-[560px] h-[82svh] max-h-[720px] md:min-h-[640px] md:h-auto md:max-h-none items-end md:items-center pb-10 md:pb-0"
-      >
-        <video
-          className="hero-banner-img"
-          src="/assets/hero-loop.mp4"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-hidden="true"
-          tabIndex={-1}
-        />
+    <section
+      className="relative border-b border-ruleLine overflow-hidden bg-white"
+      aria-label="Engineered Cargos"
+    >
+      {/* Hero Composition (reserved height prevents layout shift while loading) */}
+      <div className="hero-section min-h-[560px] h-[82svh] max-h-[720px] md:min-h-[640px] md:h-auto md:max-h-none items-end md:items-center pb-10 md:pb-0">
+        {showStaticPosterOnly ? (
+          <img
+            className="hero-banner-img"
+            src={posterUrl}
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+            fetchPriority="high"
+          />
+        ) : !videoFailed && !skipVideoOnSaveData ? (
+          <video
+            key={`${activeVideoUrl}-${mediaPrefs.preferPoster ? "static" : "auto"}`}
+            className="hero-banner-img"
+            src={activeVideoUrl}
+            poster={posterUrl}
+            autoPlay={!mediaPrefs.preferPoster}
+            muted
+            loop={!mediaPrefs.preferPoster}
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+            tabIndex={-1}
+            onError={handleVideoError}
+          />
+        ) : null}
 
         {/* Dark Scrim for High-Contrast White Typography */}
-        <div className="hero-newsprint-wash"></div>
+        <div className="hero-newsprint-wash" />
 
         {/* Left-Aligned Content Block */}
         <div className="relative z-[2] max-w-[1400px] w-full mx-auto px-6 md:px-10 lg:px-16">
           <div className="w-full md:max-w-[440px]">
             <h1 className="hero-text-halo font-crest text-[clamp(40px,11vw,48px)] sm:text-[clamp(44px,4.5vw,64px)] leading-[1.05] font-medium text-white tracking-[-0.015em] mb-4">
-              Tailored with<br />precision.
+              {headlineLines.map((line, idx) => (
+                <span key={idx}>
+                  {line}
+                  {idx < headlineLines.length - 1 && <br />}
+                </span>
+              ))}
             </h1>
 
             <div>
-              <Link
-                to="/men"
-                className="relative inline-flex w-full sm:w-auto items-center justify-center px-[26px] py-[14px] sm:py-[13px] rounded-[2px] bg-[#B84A1A] hover:bg-[#9A3B12] text-white text-[13px] font-medium tracking-[0.02em] shadow-[0_6px_20px_rgba(0,0,0,0.25)] transition-colors"
-              >
-                Shop Now
-              </Link>
+              {isExternalButton ? (
+                <a
+                  href={buttonLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="relative inline-flex w-full sm:w-auto items-center justify-center px-[26px] py-[14px] sm:py-[13px] rounded-[2px] bg-[#B84A1A] hover:bg-[#9A3B12] text-white text-[13px] font-medium tracking-[0.02em] shadow-[0_6px_20px_rgba(0,0,0,0.25)] transition-colors"
+                >
+                  {buttonText}
+                </a>
+              ) : (
+                <Link
+                  to={buttonLink}
+                  className="relative inline-flex w-full sm:w-auto items-center justify-center px-[26px] py-[14px] sm:py-[13px] rounded-[2px] bg-[#B84A1A] hover:bg-[#9A3B12] text-white text-[13px] font-medium tracking-[0.02em] shadow-[0_6px_20px_rgba(0,0,0,0.25)] transition-colors"
+                >
+                  {buttonText}
+                </Link>
+              )}
             </div>
           </div>
         </div>

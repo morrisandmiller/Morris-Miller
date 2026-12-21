@@ -1,5 +1,5 @@
 import type { OrderStatus, PaymentMethod, PaymentStatus, PrismaClient } from "@prisma/client";
-import { DEFAULT_STORE_SETTINGS, PRODUCT_SIZES } from "./constants";
+import { DEFAULT_SITE_SETTINGS, DEFAULT_STORE_SETTINGS, PRODUCT_SIZES } from "./constants";
 import { hashPassword } from "./crypto";
 
 function daysAgo(days: number, hoursOffset = 0): Date {
@@ -243,6 +243,22 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
       supportPhone: DEFAULT_STORE_SETTINGS.supportPhone,
       announcement: null,
       whatsappUrl: DEFAULT_STORE_SETTINGS.whatsappUrl
+    },
+    update: {}
+  });
+
+  await prisma.siteSettings.upsert({
+    where: { id: "default" },
+    create: {
+      id: "default",
+      heroVideoUrl: DEFAULT_SITE_SETTINGS.heroVideoUrl,
+      heroVideoPosterUrl: DEFAULT_SITE_SETTINGS.heroVideoPosterUrl,
+      heroVideoPosterPublicId: DEFAULT_SITE_SETTINGS.heroVideoPosterPublicId,
+      heroVideoPublicId: DEFAULT_SITE_SETTINGS.heroVideoPublicId,
+      heroHeadline: DEFAULT_SITE_SETTINGS.heroHeadline,
+      heroButtonText: DEFAULT_SITE_SETTINGS.heroButtonText,
+      heroButtonLink: DEFAULT_SITE_SETTINGS.heroButtonLink,
+      updatedBy: null
     },
     update: {}
   });

@@ -9,6 +9,7 @@ export * from "./users";
 export * from "./orders";
 export * from "./coupons";
 export * from "./settings";
+export * from "./siteSettings";
 export * from "./activity";
 export * from "./stats";
 export * from "./reviews";

@@ -18,4 +18,14 @@ export const DEFAULT_STORE_SETTINGS = {
   twitterUrl: undefined as string | undefined
 };
 
+export const DEFAULT_SITE_SETTINGS = {
+  heroVideoUrl: "/assets/hero-loop.mp4",
+  heroVideoPosterUrl: null as string | null,
+  heroVideoPosterPublicId: null as string | null,
+  heroVideoPublicId: null as string | null,
+  heroHeadline: "Tailored with\nprecision.",
+  heroButtonText: "Shop Now",
+  heroButtonLink: "/men"
+};
+
 export const REFRESH_COOKIE_NAME = "mc_refresh_token";

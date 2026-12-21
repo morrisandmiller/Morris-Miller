@@ -36,6 +36,19 @@ export function errorHandler(
     return;
   }
 
+  if (
+    typeof err === "object" &&
+    err !== null &&
+    (("type" in err && err.type === "entity.too.large") ||
+      ("status" in err && err.status === 413))
+  ) {
+    res.status(413).json({
+      error: "File is too large. Maximum allowed size is 25 MB.",
+      code: "PAYLOAD_TOO_LARGE"
+    });
+    return;
+  }
+
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     if (err.code === "P2002") {
       res.status(409).json({

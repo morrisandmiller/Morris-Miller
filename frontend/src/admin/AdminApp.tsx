@@ -15,6 +15,7 @@ import { Tabs } from "./components/Tabs";
 import { ToastProvider, useToast } from "./components/Toast";
 import { SupportPage } from "./SupportPage";
 import { TrafficAnalysisPage } from "./TrafficAnalysisPage";
+import { HeroSettingsPage } from "./HeroSettingsPage";
 import {
   PRODUCT_SIZES,
   bulkDeleteOrdersAdmin,
@@ -59,7 +60,7 @@ import {
 import { resolveApiAssetUrl } from "../lib/api";
 import { formatDateTimeIN, formatINR, getCategoryLabel, ORDER_STATUS_LABELS } from "../lib/format";
 import type { ActivityLog, AdminActor, AdminSection, Coupon, Order, OrderStatus, Product, ProductCategory, ProductSize, Review, SaleEvent, Settings, User } from "../types";
-import { RequireSection } from "../components/RouteGuards";
+import { RequireMasterAdmin, RequireSection } from "../components/RouteGuards";
 import { StaffPage } from "./StaffPage";
 
 interface AdminData {
@@ -167,6 +168,7 @@ function AdminLayout({ children }: { children: ReactNode }) {
     { label: "Coupons", to: "/admin/coupons", section: "coupons" }, { label: "Inventory", to: "/admin/inventory", section: "inventory" },
     { label: "Traffic Analysis", to: "/admin/traffic", section: "traffic" }, { label: "Customer Support", to: "/admin/support", section: "support" },
     { label: "Employees", to: "/admin/staff", section: "employees" },
+    { label: "Home Page Hero", to: "/admin/hero", master: true },
     { label: "Activity Log", to: "/admin/activity", section: "activity" }, { label: "Settings", to: "/admin/settings", section: "settings" }
   ] as Array<{ label: string; to: string; section?: AdminSection; master?: boolean }>).filter((item) => item.to === "/admin" || (item.master ? user?.role === "admin" : user?.role === "admin" || Boolean(item.section && user?.permissions.includes(item.section))));
   const roleLabel = user?.role === "staff" ? "EMPLOYEE" : "ADMIN";
@@ -960,6 +962,7 @@ export default function AdminApp() {
     <Route element={<RequireSection section="activity" />}><Route path="activity" element={<Activity />} /></Route>
     <Route element={<RequireSection section="settings" />}><Route path="settings" element={<SettingsPage />} /></Route>
     <Route element={<RequireSection section="employees" />}><Route path="staff" element={<StaffPage />} /></Route>
+    <Route element={<RequireMasterAdmin />}><Route path="hero" element={<HeroSettingsPage />} /></Route>
     <Route path="*" element={<Navigate to="/admin" replace />} />
   </Routes></Suspense></AdminLayout></DataProvider></ToastProvider>;
 }

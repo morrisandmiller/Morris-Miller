@@ -99,6 +99,8 @@ export function CompareSlider() {
           className="cmp-a"
           src={MEDIA_URLS.compareOtherShirt}
           alt="Model in an ordinary shirt"
+          loading="lazy"
+          decoding="async"
           draggable={false}
         />
 
@@ -107,6 +109,8 @@ export function CompareSlider() {
           className="cmp-b"
           src={MEDIA_URLS.compareOurShirt}
           alt="Same model in our shirt"
+          loading="lazy"
+          decoding="async"
           draggable={false}
         />
 

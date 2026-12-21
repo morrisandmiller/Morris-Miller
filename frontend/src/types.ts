@@ -168,6 +168,23 @@ export interface Settings {
   twitterUrl?: string;
 }
 
+export interface SiteSettings {
+  hero_video_url: string;
+  hero_video_poster_url: string | null;
+  hero_headline: string;
+  hero_button_text: string;
+  hero_button_link: string;
+  updated_at: string;
+}
+
+export interface AdminSiteSettings extends SiteSettings {
+  hero_video_public_id: string | null;
+  hero_video_poster_public_id: string | null;
+  updated_by: string | null;
+  storage_mode: "r2" | "s3" | "local";
+  default_video_url: string;
+}
+
 export interface ActivityLog {
   id: string;
   at: string;

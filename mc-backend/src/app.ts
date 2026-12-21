@@ -6,7 +6,9 @@ import pinoHttp from "pino-http";
 import { env, getAllowedOrigins } from "./lib/env";
 import { logger } from "./lib/logger";
 import { prisma } from "./lib/prisma";
+import { requireAuth } from "./middleware/auth";
 import { errorHandler, notFoundHandler } from "./middleware/error";
+import { requireAdmin } from "./middleware/requireAdmin";
 import { adminRouter } from "./modules/admin/admin.routes";
 import { authRouter } from "./modules/auth/auth.routes";
 import { couponsRouter } from "./modules/coupons/coupons.routes";
@@ -16,6 +18,11 @@ import { paymentsRouter, webhooksRouter } from "./modules/payments/payments.rout
 import { productsRouter } from "./modules/products/products.routes";
 import { reviewsRouter } from "./modules/reviews/reviews.routes";
 import { settingsRouter } from "./modules/settings/settings.routes";
+import {
+  adminSiteSettingsRouter,
+  siteSettingsRouter,
+  uploadHeroMediaHandler
+} from "./modules/siteSettings/siteSettings.routes";
 import { staffRouter } from "./modules/staff/staff.routes";
 import { statsRouter } from "./modules/stats/stats.routes";
 import { adminSupportRouter, supportRouter } from "./modules/support/support.routes";
@@ -53,6 +60,25 @@ export function createApp() {
 
   // Raw body parser MUST run before express.json() for Razorpay HMAC signature verification
   app.use("/api/webhooks/razorpay", express.raw({ type: "application/json", limit: "2mb" }));
+  // Binary hero video/poster upload (auth checked before buffering; 25 MB video max)
+  app.post(
+    "/api/admin/site-settings/upload",
+    requireAuth,
+    requireAdmin,
+    express.raw({
+      type: [
+        "video/mp4",
+        "video/webm",
+        "image/jpeg",
+        "image/jpg",
+        "image/png",
+        "image/webp",
+        "application/octet-stream"
+      ],
+      limit: "26mb"
+    }),
+    uploadHeroMediaHandler
+  );
   // Video uploads are sent as base64 JSON (about 33 MB for a 25 MB video).
   app.use(express.json({ limit: "40mb" }));
   app.use(cookieParser());
@@ -70,6 +96,7 @@ export function createApp() {
   app.use("/api/stats", statsRouter);
   app.use("/api/support", supportRouter);
   app.use("/api/settings", settingsRouter);
+  app.use("/api/site-settings", siteSettingsRouter);
   app.use("/api/me/orders", meOrdersRouter);
   app.use("/api/me", meRouter);
   app.use("/api/coupons", couponsRouter);
@@ -78,6 +105,7 @@ export function createApp() {
   app.use("/api/payments", paymentsRouter);
   app.use("/api/webhooks", webhooksRouter);
   app.use("/api/admin/uploads", uploadsRouter);
+  app.use("/api/admin/site-settings", adminSiteSettingsRouter);
   app.use("/api/admin/staff", staffRouter);
   app.use("/api/events", publicEventsRouter);
   app.use("/api/admin/events", eventsRouter);

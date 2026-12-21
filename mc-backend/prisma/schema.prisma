@@ -283,6 +283,21 @@ model StoreSettings {
   updatedAt             DateTime @updatedAt
 }
 
+model SiteSettings {
+  id                      String   @id @default("default")
+  heroVideoUrl            String?  @map("hero_video_url")
+  heroVideoPosterUrl      String?  @map("hero_video_poster_url")
+  heroVideoPosterPublicId String?  @map("hero_video_poster_public_id")
+  heroVideoPublicId       String?  @map("hero_video_public_id")
+  heroHeadline            String   @default("Tailored with\nprecision.") @map("hero_headline")
+  heroButtonText          String   @default("Shop Now") @map("hero_button_text")
+  heroButtonLink          String   @default("/men") @map("hero_button_link")
+  updatedAt               DateTime @updatedAt @map("updated_at")
+  updatedBy               String?  @map("updated_by")
+
+  @@map("site_settings")
+}
+
 model ActivityLog {
   id        String         @id @default(cuid())
   at        DateTime       @default(now())
