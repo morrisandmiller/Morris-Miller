@@ -434,18 +434,6 @@ export function ProductModal() {
           </div>
         </div>
 
-        <div className="sticky bottom-0 z-20 border-t border-ruleLine bg-newsprint/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
-          <button
-            ref={stickyAddButtonRef}
-            type="button"
-            disabled={Boolean(soldOut) || mobileAddState === "loading"}
-            onClick={addFromMobile}
-            className="min-h-12 w-full rounded bg-rust px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-newsprint transition-all duration-200 hover:bg-rustHover disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {soldOut ? "Currently Sold Out" : mobileAddState === "loading" ? "Adding…" : mobileAddState === "added" ? "✓ Item Added" : "Add to Cart"}
-          </button>
-        </div>
-
         {/* Product Live Reviews */}
         <div className="border-t border-ruleLine bg-newsprintWarm/40 px-6 py-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -553,6 +541,18 @@ export function ProductModal() {
             </p>
           )}
         </div>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-[60] border-t border-ruleLine bg-newsprint/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+        <button
+          ref={stickyAddButtonRef}
+          type="button"
+          disabled={Boolean(soldOut) || mobileAddState === "loading"}
+          onClick={addFromMobile}
+          className="min-h-12 w-full rounded bg-rust px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-newsprint transition-all duration-200 hover:bg-rustHover disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {soldOut ? "Currently Sold Out" : mobileAddState === "loading" ? "Adding…" : mobileAddState === "added" ? "✓ Item Added" : "Add to Cart"}
+        </button>
       </div>
 
       {activeModalItem && (
