@@ -15,7 +15,7 @@ export function ShoppingBagPage() {
           onClick={() => navigate("/checkout")}
           className="w-full min-h-12 bg-[#041E3A] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#0b2d50] disabled:cursor-not-allowed disabled:opacity-45"
         >
-          Proceed to Checkout
+          Proceed to Payment
         </button>
         <Link to="/" className="mt-3 inline-block text-xs text-ink underline underline-offset-4">
           Continue Shopping
@@ -64,7 +64,7 @@ export function ShoppingBagPage() {
             </div>
             <p className="mt-2 text-xs text-inkMuted">Shipping and any applicable discounts are calculated at checkout.</p>
             <button type="button" onClick={() => navigate("/checkout")} className="mt-5 hidden min-h-12 w-full bg-[#041E3A] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#0b2d50] md:block">
-              Proceed to Checkout
+              Proceed to Payment
             </button>
           </aside>
         </div>
