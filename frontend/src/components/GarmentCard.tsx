@@ -80,7 +80,7 @@ export function GarmentCard({ item, previewOnly = false }: GarmentCardProps) {
                     window.setTimeout(() => setShareCopied(false), 1800);
                   });
                 }}
-                className="w-9 h-9 rounded-full bg-white/95 text-ink shadow flex items-center justify-center hover:text-rust"
+                className="w-9 h-9 rounded-full bg-newsprint/95 border border-ruleLine text-ink shadow flex items-center justify-center hover:bg-newsprintDeep hover:text-rust focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust"
               >
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="w-4 h-4">
                   <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
@@ -95,7 +95,7 @@ export function GarmentCard({ item, previewOnly = false }: GarmentCardProps) {
                   event.stopPropagation();
                   toggleFavorite(item.id);
                 }}
-                className={`w-9 h-9 rounded-full bg-white/95 shadow flex items-center justify-center ${isFavorite(item.id) ? "text-rust" : "text-ink hover:text-rust"}`}
+                className={`w-9 h-9 rounded-full bg-newsprint/95 border border-ruleLine shadow flex items-center justify-center hover:bg-newsprintDeep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust ${isFavorite(item.id) ? "text-rust" : "text-ink hover:text-rust"}`}
               >
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill={isFavorite(item.id) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" className="w-4 h-4">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M20.8 8.6c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.6 4.6 0 0112 6a4.6 4.6 0 018.8 2.6z" />
