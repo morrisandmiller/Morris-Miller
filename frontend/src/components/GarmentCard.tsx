@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSettings } from "../context/SettingsContext";
 import { useStore } from "../context/StoreContext";
 import {
@@ -8,6 +8,7 @@ import {
 } from "../lib/db";
 import { formatINR, getDefaultSize, getStockBadgeStyle } from "../lib/format";
 import { shareProduct } from "../lib/shareProduct";
+import { MobileAddedToBagSheet } from "./MobileAddedToBagSheet";
 import type { Product } from "../types";
 
 const CARD_FALLBACK_IMAGE =
@@ -19,9 +20,13 @@ interface GarmentCardProps {
 }
 
 export function GarmentCard({ item, previewOnly = false }: GarmentCardProps) {
-  const { cardChosenSize, setCardSize, addToBag, openProductModal, isFavorite, toggleFavorite } = useStore();
+  const { cardChosenSize, setCardSize, addToBag, openProductModal, openBagDrawer, totalUnits, isFavorite, toggleFavorite } = useStore();
   const { settings } = useSettings();
   const [shareCopied, setShareCopied] = useState(false);
+  const [mobileAddedOpen, setMobileAddedOpen] = useState(false);
+  const [mobileAddFeedback, setMobileAddFeedback] = useState(false);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
+  const feedbackTimer = useRef<number | null>(null);
 
   const status = getProductStatus(item, settings.lowStockThreshold);
   const stockLabel = getProductStockLabel(item, settings.lowStockThreshold);
@@ -33,7 +38,30 @@ export function GarmentCard({ item, previewOnly = false }: GarmentCardProps) {
       ? cardChosenSize[item.id]
       : getDefaultSize(item);
 
+  useEffect(() => () => {
+    if (feedbackTimer.current !== null) window.clearTimeout(feedbackTimer.current);
+  }, []);
+
+  const addFromMobile = () => {
+    addToBag(item, activeSz, 1, { openDrawer: false });
+    setMobileAddedOpen(true);
+    setMobileAddFeedback(true);
+    if (feedbackTimer.current !== null) window.clearTimeout(feedbackTimer.current);
+    feedbackTimer.current = window.setTimeout(() => {
+      setMobileAddFeedback(false);
+      feedbackTimer.current = null;
+    }, 1800);
+  };
+
+  const dismissMobileAdded = () => setMobileAddedOpen(false);
+
+  const openBagFromMobileSheet = () => {
+    setMobileAddedOpen(false);
+    openBagDrawer();
+  };
+
   return (
+    <>
     <article
       className="garment-card relative flex flex-col justify-between bg-newsprint border border-ruleLine rounded overflow-hidden"
     >
@@ -191,17 +219,30 @@ export function GarmentCard({ item, previewOnly = false }: GarmentCardProps) {
             onClick={() => {
               if (previewOnly) return;
               if (window.matchMedia("(max-width: 767px)").matches) {
-                openProductModal(item.id);
+                addFromMobile();
                 return;
               }
               addToBag(item, activeSz, 1);
             }}
+            ref={addButtonRef}
             className="px-3 py-1.5 rounded bg-rust hover:bg-rustHover text-newsprint text-[11px] font-medium transition-colors cursor-pointer shrink-0"
           >
-            + Add
+            {mobileAddFeedback ? "✓ Added" : "+ Add"}
           </button>
         )}
       </div>
     </article>
+    <MobileAddedToBagSheet
+      open={mobileAddedOpen}
+      title={item.title}
+      image={item.image || CARD_FALLBACK_IMAGE}
+      size={activeSz}
+      price={item.price}
+      cartCount={totalUnits}
+      onDismiss={dismissMobileAdded}
+      onCheckout={openBagFromMobileSheet}
+      returnFocusRef={addButtonRef}
+    />
+    </>
   );
 }

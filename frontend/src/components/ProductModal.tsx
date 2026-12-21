@@ -20,6 +20,7 @@ import {
 import type { Review } from "../types";
 import { shareProduct } from "../lib/shareProduct";
 import { StarRating } from "./ui/StarRating";
+import { MobileAddedToBagSheet } from "./MobileAddedToBagSheet";
 
 const MODAL_FALLBACK_IMAGE =
   "https://placehold.co/800x1066/EAE3D2/1C1A17?text=MARTIN+CORTIS";
@@ -43,6 +44,7 @@ export function ProductModal() {
   const [addedSheetOpen, setAddedSheetOpen] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const addTimer = useRef<number | null>(null);
+  const stickyAddButtonRef = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
   const {
     activeModalItem,
@@ -442,6 +444,7 @@ export function ProductModal() {
 
         <div className="sticky bottom-0 z-20 border-t border-ruleLine bg-newsprint/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
           <button
+            ref={stickyAddButtonRef}
             type="button"
             disabled={Boolean(soldOut) || mobileAddState === "loading"}
             onClick={addFromMobile}
@@ -560,39 +563,21 @@ export function ProductModal() {
         </div>
       </div>
 
-      <div
-        role="presentation"
-        aria-hidden={!addedSheetOpen}
-        onClick={() => setAddedSheetOpen(false)}
-        className={`mobile-added-sheet-backdrop md:hidden${addedSheetOpen ? " is-open" : ""}`}
-      >
-        <section
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="added-sheet-title"
-          onClick={(event) => event.stopPropagation()}
-          className={`mobile-added-sheet${addedSheetOpen ? " is-open" : ""}`}
-        >
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#041E3A] text-lg text-white" aria-hidden="true">✓</span>
-            <h2 id="added-sheet-title" className="flex-1 font-serif text-xl text-[#041E3A]">Item Added to Bag</h2>
-            <button type="button" aria-label="Dismiss item added message" onClick={() => setAddedSheetOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-full text-2xl text-[#041E3A] hover:bg-slate-100">&times;</button>
-          </div>
-          {activeModalItem && (
-            <div className="mt-4 flex gap-3 border-y border-slate-200 py-4">
-              <img src={activeModalItem.image} alt={activeModalItem.title} className="h-20 w-16 shrink-0 rounded object-cover" />
-              <div className="min-w-0 self-center">
-                <p className="line-clamp-2 font-serif text-base text-[#041E3A]">{activeModalItem.title}</p>
-                <p className="mt-1 text-xs text-slate-600">Colour: {activeModalItem.color}, Size: {modalChosenSize}</p>
-                <p className="mt-1 text-xs text-slate-600">Qty: {modalQty}</p>
-              </div>
-            </div>
-          )}
-          <button type="button" onClick={handleMobileCheckout} className="mt-4 min-h-12 w-full rounded bg-[#041E3A] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#0b2d50]">
-            Checkout ({totalUnits})
-          </button>
-        </section>
-      </div>
+      {activeModalItem && (
+        <MobileAddedToBagSheet
+          open={addedSheetOpen}
+          title={activeModalItem.title}
+          image={activeModalItem.image}
+          size={modalChosenSize}
+          price={activeModalItem.price}
+          color={activeModalItem.color}
+          quantity={modalQty}
+          cartCount={totalUnits}
+          onDismiss={() => setAddedSheetOpen(false)}
+          onCheckout={handleMobileCheckout}
+          returnFocusRef={stickyAddButtonRef}
+        />
+      )}
     </div>
   );
 }
