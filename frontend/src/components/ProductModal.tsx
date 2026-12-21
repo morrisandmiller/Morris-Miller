@@ -416,14 +416,6 @@ export function ProductModal() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                disabled={Boolean(soldOut) || mobileAddState === "loading"}
-                onClick={addFromMobile}
-                className="min-h-12 w-full rounded bg-[#041E3A] px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-white transition-colors hover:bg-[#0b2d50] disabled:cursor-not-allowed disabled:opacity-50 md:hidden"
-              >
-                {soldOut ? "Currently Sold Out" : mobileAddState === "loading" ? "Adding…" : mobileAddState === "added" ? "✓ Item Added" : "Add to Bag"}
-              </button>
             </div>
 
             <button
