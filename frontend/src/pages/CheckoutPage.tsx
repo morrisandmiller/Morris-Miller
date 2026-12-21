@@ -112,7 +112,7 @@ export function CheckoutPage() {
     return (
       <section className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
         <div className="bg-newsprint border border-ruleLine rounded p-8 text-center space-y-4">
-          <h1 className="font-serif text-3xl text-ink">Your bag is empty</h1>
+          <h1 className="font-serif text-3xl text-ink">Your cart is empty</h1>
           <p className="text-xs text-inkMuted">
             Add an in-stock cargo or utility trouser before checking out.
           </p>

@@ -59,7 +59,7 @@ export function BagDrawer() {
         <div className="px-6 py-5 border-b border-ruleLine flex items-center justify-between bg-newsprintWarm/60">
           <div>
             <h3 id="bag-title" className="font-serif text-2xl text-ink">
-              Your Bag
+              Your Cart
             </h3>
             <p className="text-xs text-inkMuted">24-hour weekday dispatch &bull; 7-day exchange</p>
           </div>
@@ -105,7 +105,7 @@ export function BagDrawer() {
         <div id="bag-items-list" className="flex-1 overflow-y-auto px-6 py-3 divide-y divide-ruleLine">
           {bag.length === 0 ? (
             <div className="py-16 text-center space-y-2">
-              <p className="font-serif text-2xl text-inkMuted">Your bag is empty</p>
+              <p className="font-serif text-2xl text-inkMuted">Your cart is empty</p>
               <p className="text-xs text-inkMuted">
                 Select a size on any in-stock product to add it.
               </p>

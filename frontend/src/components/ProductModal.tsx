@@ -429,7 +429,7 @@ export function ProductModal() {
               }}
               className="hidden w-full py-3.5 px-5 rounded bg-rust hover:bg-rustHover text-newsprint text-xs uppercase tracking-[0.15em] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed md:block"
             >
-              {soldOut ? "Currently Sold Out" : "Add to Bag"}
+              {soldOut ? "Currently Sold Out" : "Add to Cart"}
             </button>
           </div>
         </div>
@@ -442,7 +442,7 @@ export function ProductModal() {
             onClick={addFromMobile}
             className="min-h-12 w-full rounded bg-[#041E3A] px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-white transition-all duration-200 hover:bg-[#0b2d50] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {soldOut ? "Currently Sold Out" : mobileAddState === "loading" ? "Adding…" : mobileAddState === "added" ? "✓ Item Added" : "Add to Bag"}
+            {soldOut ? "Currently Sold Out" : mobileAddState === "loading" ? "Adding…" : mobileAddState === "added" ? "✓ Item Added" : "Add to Cart"}
           </button>
         </div>
 

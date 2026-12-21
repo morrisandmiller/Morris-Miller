@@ -71,7 +71,7 @@ export function MobileAddedToBagSheet({
             <p className="mt-1 text-xs font-semibold text-[#041E3A]">{formatINR(price)}</p>
           </div>
         </div>
-        <button type="button" onClick={checkout} className="mt-4 min-h-12 w-full rounded bg-[#041E3A] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#0b2d50]">
+        <button type="button" onClick={checkout} className="mt-4 min-h-12 w-full rounded bg-rust px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-newsprint transition-colors hover:bg-rustHover">
           Checkout ({cartCount})
         </button>
       </section>

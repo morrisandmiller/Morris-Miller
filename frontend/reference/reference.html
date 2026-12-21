@@ -401,7 +401,7 @@
         <button
           id="open-bag-btn"
           type="button"
-          aria-label="Open shopping bag"
+          aria-label="Open shopping cart"
           class="relative p-2 rounded text-ink hover:text-rust transition-colors cursor-pointer"
         >
           <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
@@ -889,7 +889,7 @@
             type="button"
             class="w-full py-3.5 px-5 rounded bg-rust hover:bg-rustHover text-newsprint text-xs uppercase tracking-[0.15em] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            Add to Bag
+            Add to Cart
           </button>
         </div>
       </div>
@@ -897,7 +897,7 @@
   </div>
 
   <!-- ========================================================================
-       7. SLIDE-OVER SHOPPING BAG DRAWER
+       7. SLIDE-OVER SHOPPING CART DRAWER
        ======================================================================== -->
   <div
     id="bag-drawer"
@@ -910,7 +910,7 @@
       <!-- Header -->
       <div class="px-6 py-5 border-b border-ruleLine flex items-center justify-between bg-newsprintWarm/60">
         <div>
-          <h3 id="bag-title" class="font-serif text-2xl text-ink">Your Bag</h3>
+          <h3 id="bag-title" class="font-serif text-2xl text-ink">Your Cart</h3>
           <p class="text-xs text-inkMuted">24-hour weekday dispatch &bull; 7-day exchange</p>
         </div>
         <button
@@ -996,7 +996,7 @@
   </div>
 
   <!-- ========================================================================
-       9. CATALOG, FILTERING, QUICK-VIEW & SHOPPING BAG SCRIPT
+       9. CATALOG, FILTERING, QUICK-VIEW & SHOPPING CART SCRIPT
        ======================================================================== -->
   <script>
     const GARMENTS = [
@@ -1458,7 +1458,7 @@
 
         const soldOut = item.status === "sold_out";
         modalAddBtn.disabled = soldOut;
-        modalAddBtn.textContent = soldOut ? "Currently Sold Out" : "Add to Bag";
+        modalAddBtn.textContent = soldOut ? "Currently Sold Out" : "Add to Cart";
 
         renderModalSizes();
         productModal.classList.add("is-open");
@@ -1504,7 +1504,7 @@
       });
 
       // ======================================================================
-      // SHOPPING BAG DRAWER
+      // SHOPPING CART DRAWER
       // ======================================================================
       const bagDrawer = document.getElementById("bag-drawer");
       const bagItemsList = document.getElementById("bag-items-list");
@@ -1552,7 +1552,7 @@
         if (bag.length === 0) {
           bagItemsList.innerHTML = `
             <div class="py-16 text-center space-y-2">
-              <p class="font-serif text-2xl text-inkMuted">Your bag is empty</p>
+              <p class="font-serif text-2xl text-inkMuted">Your cart is empty</p>
               <p class="text-xs text-inkMuted">Select a waist size on any in-stock cargo or trouser to add it.</p>
             </div>
           `;

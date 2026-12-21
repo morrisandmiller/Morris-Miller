@@ -21,18 +21,18 @@ export function ShoppingBagPage() {
           Continue Shopping
         </Link>
         <h1 className="mt-6 border-b border-ruleLine pb-4 text-left font-serif text-2xl text-ink">
-          SHOPPING BAG ({totalUnits})
+          SHOPPING CART ({totalUnits})
         </h1>
       </div>
 
       <div className="hidden md:block mb-8 border-b border-ruleLine pb-5">
         <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-rust">YOUR SELECTION</span>
-        <h1 className="mt-1 font-serif text-4xl text-ink">Shopping Bag ({totalUnits})</h1>
+        <h1 className="mt-1 font-serif text-4xl text-ink">Shopping Cart ({totalUnits})</h1>
       </div>
 
       {bag.length === 0 ? (
         <div className="rounded border border-ruleLine bg-newsprint p-8 text-center">
-          <p className="font-serif text-2xl text-ink">Your shopping bag is empty</p>
+          <p className="font-serif text-2xl text-ink">Your shopping cart is empty</p>
           <Link to="/" className="mt-4 inline-block text-xs text-ink underline underline-offset-4">Continue Shopping</Link>
         </div>
       ) : (
