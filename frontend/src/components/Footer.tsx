@@ -67,12 +67,12 @@ export function Footer() {
             <ul className="space-y-1.5 text-inkMuted">
               <li>
                 <Link to="/men" className="hover:text-ink cursor-pointer">
-                  Mens (280 GSM)
+                  Mens 
                 </Link>
               </li>
               <li>
                 <Link to="/women" className="hover:text-ink cursor-pointer">
-                  Women (210 GSM)
+                  Women 
                 </Link>
               </li>
               <li>
